@@ -1,0 +1,730 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+%==================================================
+% 1. PAQUETES
+%==================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+%==================================================
+% 2. PALETA DE COLORES
+%==================================================
+\definecolor{Marron}{HTML}{70452D}
+\definecolor{MarronOscuro}{HTML}{40291F}
+\definecolor{Beige}{HTML}{E8D7BB}
+\definecolor{Marfil}{HTML}{FAF7F0}
+\definecolor{Dorado}{HTML}{C49A45}
+\definecolor{Amarillo}{HTML}{F2E4B7}
+\definecolor{GrisTexto}{HTML}{403A34}
+\definecolor{BeigeClaro}{HTML}{F1E9DC}
+\definecolor{VerdeSuave}{HTML}{DCE8D9}
+
+%==================================================
+% 3. CONFIGURACIÓN BEAMER
+%==================================================
+\usetheme{default}
+
+\setbeamercolor{normal text}{fg=GrisTexto,bg=Marfil}
+\setbeamercolor{structure}{fg=Marron}
+\setbeamercolor{frametitle}{fg=Marfil,bg=MarronOscuro}
+\setbeamercolor{block title}{fg=Marfil,bg=Marron}
+\setbeamercolor{block body}{fg=GrisTexto,bg=BeigeClaro}
+\setbeamercolor{alertblock title}{fg=MarronOscuro,bg=Dorado}
+\setbeamercolor{alertblock body}{fg=GrisTexto,bg=Amarillo}
+\setbeamercolor{exampleblock title}{fg=Marfil,bg=MarronOscuro}
+\setbeamercolor{exampleblock body}{fg=GrisTexto,bg=BeigeClaro}
+\setbeamercolor{alerted text}{fg=Marron}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{}
+
+\setbeamersize{
+    text margin left=0.65cm,
+    text margin right=0.65cm
+}
+
+\setlength{\parskip}{2pt}
+
+%==================================================
+% 4. COMANDOS PERSONALIZADOS
+%==================================================
+\newcommand{\formula}[1]{
+\begin{center}
+\fcolorbox{Marron}{Amarillo}{
+\parbox{0.91\linewidth}{
+\centering
+\vspace{0.07cm}
+\ensuremath{\displaystyle #1}
+\vspace{0.07cm}
+}}
+\end{center}
+}
+
+\newcommand{\resultado}[1]{
+\begin{center}
+{\color{Marron}\Large\bfseries #1}
+\end{center}
+}
+
+%==================================================
+% 5. DOCUMENTO
+%==================================================
+\begin{document}
+
+%==================================================
+% DIAPOSITIVA 1: PORTADA
+%==================================================
+{
+\setbeamercolor{background canvas}{bg=MarronOscuro}
+
+\begin{frame}[plain]
+\centering
+
+\vspace{0.25cm}
+
+{\color{Beige}\Large
+UNIVERSIDAD NACIONAL DE SAN AGUSTÍN DE AREQUIPA
+}
+
+\vspace{0.18cm}
+
+{\color{Marfil}\small
+FACULTAD DE INGENIERÍA DE PRODUCCIÓN Y SERVICIOS\\
+ESCUELA PROFESIONAL DE INGENIERÍA DE SISTEMAS
+}
+
+
+\vspace{0.35cm}
+
+{\color{Marfil}\LARGE\bfseries
+PRUEBA DE HIPÓTESIS\\[0.12cm]
+\large PARA UNA PROPORCIÓN POBLACIONAL
+}
+
+\vspace{0.3cm}
+
+{\color{Beige}\normalsize
+Aplicación al rendimiento del servidor del aula virtual
+}
+
+
+{\color{Dorado}\rule{0.68\linewidth}{1.3pt}}
+
+\vspace{0.35cm}
+
+{\color{Beige}\small
+\textbf{Asignatura:} Estadística matemática, probabilidades y métodos empíricos\\
+\textbf{Docente:} Antonia Quispe Mamani
+}
+
+\vspace{0.3cm}
+
+{\color{Marfil}\footnotesize
+\textbf{Grupo N.º 1:}\\[0.08cm]
+Apaza Chambi Willian Elmer \quad|\quad
+Capatinta Almanza Camilo Bladimir\\
+Quispe Hacha Aleyda Luz \quad|\quad
+Solis Florez Kevin Aldair\\
+Mamani Machaca Paul Roel
+}
+
+\vfill
+
+
+\end{frame}
+}
+
+%==================================================
+% PUNTO 1: FORMULACIÓN DEL PROBLEMA
+%==================================================
+
+%--------------------------------------------------
+% DIAPOSITIVA 2
+%--------------------------------------------------
+\begin{frame}{Punto 1: Formulación del problema}
+
+\begin{block}{Contexto de aplicación}
+En Ingeniería de Sistemas, la calidad de un servicio informático puede evaluarse mediante el tiempo de respuesta de sus servidores. Un tiempo elevado afecta la disponibilidad y la experiencia de los usuarios.
+\end{block}
+
+\vspace{0.15cm}
+
+\begin{alertblock}{Problema propuesto: Servidor del aula virtual}
+El administrador de la red de la Facultad de Ingeniería de Sistemas desea comprobar si el servidor cumple con el nivel de servicio establecido para las solicitudes procesadas.
+\end{alertblock}
+
+\vspace{0.12cm}
+
+\begin{exampleblock}{Condición de calidad}
+El contrato establece que como máximo el 10\% de las solicitudes deben superar los 200 milisegundos (ms) de respuesta.
+\end{exampleblock}
+
+\vspace{0.1cm}
+
+\textbf{Pregunta de investigación:}
+
+¿Existe evidencia estadística suficiente para afirmar que más del 10\% de las solicitudes del servidor superan los 200 ms de respuesta?
+
+\end{frame}
+
+%==================================================
+% PUNTO 2: PLANTEAMIENTO
+%==================================================
+
+
+%--------------------------------------------------
+% DIAPOSITIVA 3
+%--------------------------------------------------
+\begin{frame}{Punto 2: Planteamiento del problema (Parte I)}
+
+\begin{block}{Identificación de la variable}
+\small
+Se considera una variable dicotómica para cada solicitud:
+\begin{itemize}
+    \item \textbf{Éxito:} solicitud que supera los 200 ms.
+    \item \textbf{Fracaso:} solicitud que responde en 200 ms o menos.
+\end{itemize}
+\end{block}
+
+\vspace{-0.08cm}
+
+\begin{block}{Datos muestrales}
+\footnotesize
+\begin{itemize}
+    \setlength{\itemsep}{3pt}
+    \item Tamaño de muestra: $n=120$.
+    \item Solicitudes lentas: $x=18$.
+    \item Proporción observada:
+    \[
+    \hat p=\frac{18}{120}=0.15
+    \]
+    \item Proporción complementaria:
+    \[
+    \hat q=1-0.15=0.85
+    \]
+\end{itemize}
+\end{block}
+
+
+
+\end{frame}
+
+
+%--------------------------------------------------
+% DIAPOSITIVA 4
+%--------------------------------------------------
+\begin{frame}{Punto 2: Planteamiento del problema (Parte II)}
+
+\begin{block}{Parámetro poblacional}
+Sea $P$ la proporción real de solicitudes del servidor que superan los 200 ms de respuesta.
+\end{block}
+
+\vspace{0.12cm}
+
+\begin{alertblock}{Hipótesis estadísticas}
+La afirmación contractual establece que la proporción no debe superar el 10\%. Por tanto,
+
+\formula{
+\begin{aligned}
+H_0 &: P=0.10\\
+H_1 &: P>0.10
+\end{aligned}
+}
+\end{alertblock}
+
+\begin{columns}[T]
+
+\column{0.48\textwidth}
+
+\begin{block}{Hipótesis nula ($H_0$)}
+\small
+El servidor mantiene una proporción de solicitudes lentas igual al 10\% establecido como referencia.
+\end{block}
+
+\column{0.48\textwidth}
+
+\begin{block}{Hipótesis alterna ($H_1$)}
+\small
+La proporción de solicitudes lentas supera el 10\%, lo que representa evidencia de incumplimiento.
+\end{block}
+
+\end{columns}
+
+
+\end{frame}
+
+%==================================================
+% PUNTO 3: TEORÍA NECESARIA
+%==================================================
+
+
+%--------------------------------------------------
+% DIAPOSITIVA 5
+%--------------------------------------------------
+\begin{frame}{Punto 3: Teoría necesaria -- Distribución muestral de proporciones}
+
+\footnotesize
+
+\begin{block}{3.1. Distribución muestral de la proporción}
+La proporción muestral $\hat p$ permite estimar la proporción poblacional $P$ a partir de una muestra aleatoria.
+
+\[
+\hat p=\frac{X}{n}
+\qquad ; \qquad
+E(\hat p)=P
+\]
+\end{block}
+
+\vspace{-0.15cm}
+
+\begin{block}{3.2. Media y desviación estándar}
+Para una variable binomial, la distribución muestral de $\hat p$ presenta:
+
+\[
+\mu_{\hat p}=P
+\qquad ; \qquad
+\sigma_{\hat p}=\sqrt{\frac{P(1-P)}{n}}
+\]
+\end{block}
+
+\vspace{-0.15cm}
+
+\begin{alertblock}{3.3. Aproximación normal}
+Si se cumplen las condiciones del tamaño muestral, la distribución de $\hat p$ puede aproximarse mediante una distribución normal.
+\end{alertblock}
+
+\end{frame}
+
+
+%--------------------------------------------------
+% DIAPOSITIVA 6
+%--------------------------------------------------
+\begin{frame}{Punto 3: Teoría necesaria -- Estadístico de prueba}
+
+\begin{block}{3.4. Condiciones para utilizar la distribución $Z$}
+Bajo la hipótesis nula, se verifica que:
+\formula{
+np_0\geq 5
+\qquad ; \qquad
+n(1-p_0)\geq 5
+}
+\end{block}
+
+\begin{block}{3.5. Estadístico de prueba para una proporción}
+Si se cumplen las condiciones anteriores, se utiliza la aproximación normal:
+\formula{
+\displaystyle
+Z_c=
+\frac{\hat p-p_0}
+{\sqrt{\dfrac{p_0(1-p_0)}{n}}}
+\sim N(0,1)
+}
+\end{block}
+
+
+\end{frame}
+
+%==================================================
+% PUNTO 4: SIETE PASOS DE LA PRUEBA
+%==================================================
+
+%--------------------------------------------------
+% DIAPOSITIVA 7: PASOS 1 Y 2
+%--------------------------------------------------
+\begin{frame}{Punto 4: Solución -- Pasos 1 y 2}
+
+\begin{block}{Paso 1. Planteamiento de las hipótesis}
+Se desea determinar si la proporción de solicitudes lentas supera el límite contractual del 10\%.
+\formula{
+\begin{aligned}
+H_0 &: P=0.10\\
+H_1 &: P>0.10
+\end{aligned}
+}
+Se trata de una prueba unilateral de cola derecha.
+\end{block}
+
+\vspace{0.1cm}
+
+\begin{block}{Paso 2. Selección del nivel de significancia}
+La docente asignó un nivel de significancia del 3\%.
+\formula{
+\alpha=0.03
+\qquad ; \qquad
+1-\alpha=0.97=97\%
+}
+\end{block}
+
+\end{frame}
+
+
+
+%--------------------------------------------------
+% DIAPOSITIVA 8: PASO 3
+%--------------------------------------------------
+\begin{frame}{Punto 4: Solución -- Paso 3}
+
+\begin{block}{Paso 3. Selección del estadístico pertinente}
+El estadístico apropiado es la proporción muestral $\hat p$.
+Para el contraste se empleará la distribución normal estándar $Z$.
+\end{block}
+
+\textbf{Verificación de las condiciones bajo $H_0$:}
+
+\[
+np_0=120(0.10)=12\geq 5
+\]
+
+\[
+n(1-p_0)=120(0.90)=108\geq 5
+\]
+
+\vspace{0.15cm}
+
+\begin{center}
+\begin{tikzpicture}
+\node[
+    draw=Dorado!85!black,
+    fill=Dorado!15,
+    rounded corners=5pt,
+    inner sep=10pt,
+    text width=0.78\textwidth,
+    align=center
+] {
+    \textbf{\textcolor{Marron}{Condiciones cumplidas}}\\[3pt]
+    Podemos continuar con la prueba utilizando la aproximación normal.
+};
+\end{tikzpicture}
+\end{center}
+
+\end{frame}
+
+
+
+%--------------------------------------------------
+% DIAPOSITIVA 9: PASO 4 (PARTE I)
+%--------------------------------------------------
+\begin{frame}{Punto 4: Solución -- Paso 4}
+
+\begin{block}{Paso 4. Regiones de rechazo y aceptación}
+Como la hipótesis alterna es $H_1:P>0.10$, se realiza una prueba unilateral derecha.
+\end{block}
+
+\small
+El valor crítico se determina considerando el nivel de significancia:
+
+\[
+\alpha=0.03
+\]
+
+Por tanto, buscamos el valor de la normal estándar que cumple:
+
+\[
+P(Z>Z_{\alpha})=0.03
+\]
+
+\begin{alertblock}{Valor crítico}
+\[
+\boxed{Z_{\alpha}=1.8808}
+\]
+\end{alertblock}
+
+Este valor divide la distribución en dos regiones: una de aceptación y otra de rechazo de la hipótesis nula.
+
+\end{frame}
+
+
+
+%--------------------------------------------------
+% DIAPOSITIVA 10: PASO 4 (PARTE II)
+%--------------------------------------------------
+\begin{frame}{Punto 4: Solución -- Paso 4}
+
+\begin{block}{Regiones de rechazo y aceptación}
+El valor crítico $Z_{\alpha}=1.8808$ establece los siguientes criterios:
+\end{block}
+
+\[
+\begin{aligned}
+\text{Región de aceptación: }& Z_c\leq 1.8808\\
+\text{Región de rechazo: }& Z_c>1.8808
+\end{aligned}
+\]
+
+\vspace{-0.15cm}
+
+\begin{center}
+\begin{tikzpicture}[x=1.15cm,y=1.25cm]
+
+    % Eje horizontal
+    \draw[->,thick] (-3.8,0)--(4.1,0)
+        node[right] {$Z$};
+
+    % Curva normal
+    \draw[very thick,Dorado!90!black,domain=-3.4:3.5,
+        samples=150,smooth]
+        plot (\x,{2.15*exp(-\x*\x/2)});
+
+    % Región de aceptación
+    \fill[Marron!25]
+        (-3.4,0)
+        -- plot[domain=-3.4:1.8808,samples=100]
+        (\x,{2.15*exp(-\x*\x/2)})
+        -- (1.8808,0) -- cycle;
+
+    % Región crítica
+    \fill[red!35]
+        (1.8808,0)
+        -- plot[domain=1.8808:3.5,samples=100]
+        (\x,{2.15*exp(-\x*\x/2)})
+        -- (3.5,0) -- cycle;
+
+    % Curva sobre el sombreado
+    \draw[very thick,Dorado!90!black,domain=-3.4:3.5,
+        samples=150,smooth]
+        plot (\x,{2.15*exp(-\x*\x/2)});
+
+    % Valor crítico
+    \draw[red!80!black,dashed,very thick]
+        (1.8808,0)--(1.8808,0.38);
+
+    % Marcas del eje
+    \draw[thick] (0,0)--(0,-0.07);
+    \draw[thick] (1.8808,0)--(1.8808,-0.07);
+
+    \node[below] at (0,-0.07) {$0$};
+    \node[below] at (1.8808,-0.07) {$1.8808$};
+
+    % Etiquetas de las regiones
+    \node[font=\small] at (-1.0,0.55)
+        {Aceptación};
+    \node[font=\small,red!70!black] at (2.65,0.48)
+        {Rechazo};
+
+    % Nivel de significancia
+    \node[font=\small,red!70!black] at (2.55,0.18)
+        {$\alpha=0.03$};
+
+\end{tikzpicture}
+\end{center}
+
+\vspace{-0.1cm}
+
+\begin{center}
+\footnotesize
+\textcolor{Marron}{\rule{0.3cm}{0.12cm}}
+ Región de aceptación
+\qquad
+\textcolor{red!70!black}{\rule{0.3cm}{0.12cm}}
+ Región de rechazo
+\end{center}
+
+\end{frame}
+
+
+
+%--------------------------------------------------
+% DIAPOSITIVA 10: PASO 5
+%--------------------------------------------------
+\begin{frame}{Punto 4: Solución -- Paso 5}
+
+\begin{block}{Paso 5. Cálculo de los estadísticos necesarios}
+Primero, identificamos la proporción muestral:
+\[
+\hat p=\frac{x}{n}=\frac{18}{120}=0.15
+\]
+Luego, calculamos el error estándar bajo la hipótesis nula:
+\[
+\sigma_{\hat p}=
+\sqrt{\frac{p_0(1-p_0)}{n}}
+=\sqrt{\frac{0.10(0.90)}{120}}
+=0.02739
+\]
+\end{block}
+
+\begin{alertblock}{Estadístico calculado}
+\formula{
+\begin{aligned}
+Z_c&=\frac{0.15-0.10}{0.02739}=\boxed{1.83}
+\end{aligned}
+}
+\end{alertblock}
+
+\end{frame}
+
+%--------------------------------------------------
+% DIAPOSITIVA 11: PASO 6
+%--------------------------------------------------
+\begin{frame}{Punto 4: Solución -- Paso 6}
+
+\begin{block}{Paso 6. Decisión estadística}
+Comparamos el estadístico calculado con el valor crítico:
+\[
+Z_c=1.83
+\qquad ; \qquad
+Z_{\alpha}=1.8808
+\]
+\end{block}
+
+\begin{columns}[T]
+
+\column{0.48\textwidth}
+
+\begin{alertblock}{Criterio de decisión}
+\small
+Se rechaza $H_0$ si:
+\[
+Z_c>1.8808
+\]
+\end{alertblock}
+
+\column{0.48\textwidth}
+
+\begin{block}{Comparación}
+\small
+\[
+1.83<1.8808
+\]
+El estadístico pertenece a la región de aceptación.
+\end{block}
+
+\end{columns}
+
+\vspace{0.1cm}
+
+\resultado{SE ACEPTA $H_0$}
+
+
+\end{frame}
+
+
+
+%--------------------------------------------------
+% DIAPOSITIVA 12: PASO 7
+%--------------------------------------------------
+\begin{frame}{Punto 4: Solución -- Paso 7}
+
+\begin{block}{Paso 7. Conclusión}
+Como $Z_c=1.83<1.8808$, no se rechaza $H_0$.
+\end{block}
+
+\vspace{0.3cm}
+
+\begin{center}
+\begin{tikzpicture}
+\node[
+    draw=Dorado!85!black,
+    fill=Dorado!15,
+    rounded corners=6pt,
+    inner sep=14pt,
+    text width=0.78\textwidth,
+    align=center
+] {
+    \Large\textbf{\textcolor{Marron}{No se rechaza $H_0$}}\\[8pt]
+    \normalsize
+    La muestra no proporciona evidencia suficiente para afirmar que más del 10\% de las solicitudes superan los 200 ms, con un nivel de significancia del 3\%.
+};
+\end{tikzpicture}
+\end{center}
+
+\end{frame}
+
+
+%==================================================
+% PUNTO 5: APLICACIÓN EN LA ESPECIALIDAD
+%==================================================
+
+%--------------------------------------------------
+% DIAPOSITIVA 13
+%--------------------------------------------------
+\begin{frame}{Punto 5: Aplicación en Ingeniería de Sistemas}
+
+\begin{block}{Uso de la prueba de hipótesis en la especialidad}
+La prueba de hipótesis permite evaluar estadísticamente la calidad y el rendimiento de los sistemas informáticos, contrastando indicadores obtenidos de una muestra con estándares previamente establecidos.
+\end{block}
+
+\vspace{0.12cm}
+
+\begin{columns}[T]
+
+\column{0.48\textwidth}
+
+\begin{block}{Ámbitos de aplicación}
+\small
+\begin{itemize}
+    \item Evaluación de tiempos de respuesta.
+    \item Control de calidad de servicios web.
+    \item Disponibilidad de servidores.
+    \item Detección de solicitudes fallidas.
+    \item Evaluación de cambios de software.
+\end{itemize}
+\end{block}
+
+\column{0.48\textwidth}
+
+\begin{alertblock}{Importancia}
+\small
+Permite:
+\begin{itemize}
+    \item Tomar decisiones basadas en datos.
+    \item Verificar acuerdos de nivel de servicio.
+    \item Identificar posibles problemas de rendimiento.
+    \item Sustentar mejoras en la infraestructura tecnológica.
+\end{itemize}
+\end{alertblock}
+
+\end{columns}
+
+\end{frame}
+
+%--------------------------------------------------
+% DIAPOSITIVA 14: CIERRE
+%--------------------------------------------------
+{
+\setbeamercolor{background canvas}{bg=MarronOscuro}
+
+\begin{frame}[plain]
+\centering
+
+\vspace{1.2cm}
+
+{\color{Dorado}\rule{0.65\linewidth}{1.4pt}}
+
+\vspace{0.55cm}
+
+{\color{Marfil}\Huge\bfseries
+¡MUCHAS GRACIAS!
+}
+
+\vspace{0.4cm}
+
+{\color{Beige}\large
+La estadística como herramienta para\\
+la toma de decisiones en Ingeniería de Sistemas.
+}
+
+\vspace{0.55cm}
+
+{\color{Dorado}\rule{0.65\linewidth}{1.4pt}}
+
+\vfill
+
+{\color{Beige}\small
+UNIVERSIDAD NACIONAL DE SAN AGUSTÍN DE AREQUIPA\\
+Arequipa -- Perú | 2026
+}
+
+\vspace{0.5cm}
+
+\end{frame}
+}
+
+\end{document}
