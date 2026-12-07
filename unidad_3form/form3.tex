@@ -1,0 +1,1053 @@
+\documentclass[8pt,a4paper]{extarticle}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage{lmodern,amsmath,amssymb,microtype,multicol,booktabs,enumitem,titlesec,array}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[margin=8mm]{geometry}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt plus 1pt}
+\raggedcolumns
+\setlength{\columnsep}{6mm}
+\setlength{\columnseprule}{0.2pt}
+\titleformat{\section}{\normalsize\bfseries}{\thesection.}{0.4em}{\MakeUppercase}[{\titlerule[0.4pt]}]
+\titlespacing*{\section}{0pt}{5pt}{2pt}
+\titleformat{\subsection}[runin]{\bfseries}{}{0pt}{}[.]
+\titlespacing*{\subsection}{0pt}{3pt}{0.5em}
+\setlist{nosep,leftmargin=1.3em}
+\AtBeginDocument{%
+  \abovedisplayskip=3pt plus 1pt \belowdisplayskip=3pt plus 1pt
+  \abovedisplayshortskip=2pt \belowdisplayshortskip=3pt}
+\newcommand{\cuando}{\textbf{Cuándo:} }
+\newcommand{\ej}{\textit{Ej.:} }
+\newcommand{\xb}{\bar x}
+\newcommand{\ph}{\hat p}
+\newcommand{\qh}{\hat q}
+\newcommand{\clave}[1]{\boxed{\displaystyle #1}}
+
+\begin{document}
+\begin{multicols}{2}
+
+\section{Qué fórmula usar}
+{\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.6\linewidth}l@{}}
+\toprule
+\textbf{El problema da o pide} & \textbf{Usar} \\
+\midrule
+$f(x;\theta)$ y pide ``máxima verosimilitud'' & EMV (3.1) \\
+$f(x;\theta)$ y pide ``momentos'' & Momentos (3.2) \\
+Pares $(x,y)$ y pide recta o ajuste & EMC (3.3) \\
+Promedio; $\sigma$ conocida, o $n>30$ & $\mu$ con $z$ (4.1) \\
+Promedio; solo $S$, $n\le30$, normal & $\mu$ con $t$ (4.2) \\
+Promedios de dos grupos & $\mu_1-\mu_2$ (4.3) \\
+Porcentaje o ``$x$ de $n$''; un grupo & $P$ con $z$ (4.4) \\
+Porcentajes de dos grupos & $P_1-P_2$ con $z$ (4.5) \\
+Varianza o desviación de una población & $\sigma^2$ con $\chi^2$ (4.6) \\
+Comparar varianzas de dos poblaciones & $\sigma_1^2/\sigma_2^2$ con $F$ (4.7) \\
+``¿Cuántos datos hacen falta?'', error $\le e$ & Tamaño $n$ (5) \\
+Pares $(x,y)$: predecir $y$, recta de tendencia & Regresión (6.2) \\
+Pares $(x,y)$: grado de relación & $r$ (6.4) \\
+Pares $(x,y)$: calidad del ajuste & $R^2$ (6.5) \\
+Pares en tabla de doble entrada & cov, $r$, recta (6.3) \\
+Pares con forma de curva & No lineal (6.7) \\
+IC o prueba de la pendiente; prueba de $r$ & $t$, $gl=n-2$ (6.6) \\
+\midrule
+¿Hay evidencia de que\dots? Con $\alpha$ dado: & Prueba (pasos: 7.3) \\
+\quad un promedio & $\mu$ (8.1) \\
+\quad dos promedios & $\mu_1-\mu_2$ (8.2) \\
+\quad uno o dos porcentajes & $P$ (8.3), $P_1-P_2$ (8.5) \\
+\quad una varianza o ``variabilidad'' & $\sigma^2$ (8.4) \\
+\quad tabla de conteos (frecuencias) & $\chi^2$ (9.1 a 9.3) \\
+\quad no normal, rangos & (9.4 a 9.7) \\
+\bottomrule
+\end{tabular}}
+
+\section{Conceptos}
+\textbf{Estimación estadística:} usar datos muestrales para determinar parámetros desconocidos de la población.
+\textbf{Estimador} $\hat\theta$: estadístico (regla o fórmula) que aproxima al parámetro $\theta$.
+\textbf{Estimación:} número que da el estimador en una muestra concreta.
+
+\textbf{Puntual:} un solo valor ($23.5$). \textbf{Por intervalo:} un rango ($23.5\pm0.04$), de extremos $a,b$ aleatorios, con $P(a\le\theta\le b)=1-\alpha$.
+
+\textbf{Nivel de confianza} $\beta=1-\alpha$. Si $95\%$: $\alpha=0.05$, $\alpha/2=0.025$. Más confianza $\Rightarrow$ intervalo más ancho; mayor $n$ $\Rightarrow$ más angosto.
+
+\textbf{Propiedades deseables de un estimador}
+\begin{itemize}
+\item \textbf{Insesgado:} $E(\hat\theta)=\theta$; si no, es sesgado.
+\item \textbf{Eficiente:} entre dos con igual media, el de menor varianza.
+\item \textbf{Consistente:} se acerca a $\theta$ al crecer $n$.
+\end{itemize}
+
+\textbf{Estimadores puntuales usuales}
+\[
+\hat\mu=\xb=\frac{\sum x_i}{n},\qquad \hat P=\ph=\frac{x}{n},\qquad
+S^2=\frac{\sum (x_i-\xb)^2}{n-1}=\frac{\sum x_i^2-n\xb^2}{n-1}
+\]
+Con frecuencias: $\xb=\dfrac{\sum f_ix_i}{n}$,\; $S^2=\dfrac{\sum f_i(x_i-\xb)^2}{n-1}$,\; $n=\sum f_i$.
+
+\section{Estimación puntual: métodos}
+\subsection{3.1 Máxima verosimilitud (EMV)}
+Valor de $\theta$ que hace más probable la muestra observada.
+\[
+V(\theta)=\prod_{i=1}^n f(x_i;\theta),\qquad
+\clave{L(\theta)=\ln V(\theta)=\sum_{i=1}^n\ln f(x_i;\theta)}
+\]
+\begin{enumerate}
+\item Multiplicar las $f(x_i;\theta)$: los exponentes se vuelven $\sum x_i$ y las constantes $c^n$.
+\item Aplicar $\ln$.
+\item Resolver $\partial L/\partial\theta=0$ y despejar $\hat\theta$ (máximo si $L''<0$).
+\end{enumerate}
+\ej Poisson, 30 ventas en 20 días:
+$V=\dfrac{e^{-n\lambda}\lambda^{\sum x_i}}{\prod x_i!}$,\;
+$L=-n\lambda+\sum x_i\ln\lambda-\ln\prod x_i!$,\;
+$L'=-n+\dfrac{\sum x_i}{\lambda}=0\Rightarrow\hat\lambda=\xb=\dfrac{30}{20}=1.5$
+
+\subsection{3.2 Momentos}
+Igualar momentos poblacionales y muestrales; con $m$ parámetros, $m$ ecuaciones.
+\[
+\clave{E(X^k)=M_k=\frac{1}{n}\sum_{i=1}^n x_i^k},\quad k=1,\dots,m
+\]
+\begin{enumerate}
+\item Calcular $E(X)=\int x f\,dx$ (continua) o $\sum x f(x)$ (discreta).
+\item Igualar $E(X)=\xb$ y despejar. Si hay 2 parámetros, añadir $E(X^2)=\frac1n\sum x_i^2$.
+\end{enumerate}
+\ej $f=\theta e^{-\theta x}$, $x>0$: $E(X)=\int_0^\infty x\,\theta e^{-\theta x}dx=\dfrac1\theta=\xb\Rightarrow\hat\theta=\dfrac1{\xb}$
+
+\subsection{3.3 Mínimos cuadrados (EMC)}
+Modelo $y_i=g(x_i;\theta_1,\dots,\theta_k)+e_i$, con $E(e_i)=0$, $\mathrm{Var}(e_i)=\sigma^2$, $\mathrm{Cov}(e_i,e_j)=0$ si $i\ne j$.
+Se minimiza $G=\sum e_i^2=\sum[y_i-g(x_i;\theta)]^2$ resolviendo las ecuaciones normales $\partial G/\partial\theta_j=0$.
+
+\textbf{Recta} $\hat y=a+bx$:
+\[
+\clave{b=\frac{S_{xy}}{S_x^2}=\frac{n\sum xy-\sum x\sum y}{n\sum x^2-(\sum x)^2}},\qquad
+\clave{a=\bar y-b\,\xb}
+\]
+Hacer tabla con columnas $x,\;y,\;x^2,\;xy$ y sumar.
+
+\textbf{Forma matricial} $A^tA\hat X=A^tY$ (filas de $A$: $(1\;\;x_i)$):
+\[
+\begin{pmatrix} n&\sum x\\ \sum x&\sum x^2\end{pmatrix}\begin{pmatrix}a\\b\end{pmatrix}=\begin{pmatrix}\sum y\\ \sum xy\end{pmatrix}
+\]
+\ej $x$: 1, 4, 5, 3, 8; $y$: 0, 5, 11, 4, 17. $n=5$, $\sum x=21$, $\sum y=37$, $\sum x^2=115$, $\sum xy=223$.
+$b=\frac{5(223)-21(37)}{5(115)-21^2}=\frac{338}{134}=2.522$,\; $a=7.4-2.522(4.2)=-3.19$
+
+\section{Intervalos de confianza (IC)}
+\textbf{Pasos:} (1) identificar parámetro y caso; (2) hallar $\alpha/2$ y gl; (3) buscar el valor crítico; (4) reemplazar; (5) interpretar.
+
+\textbf{Notación:} el subíndice es el área a la \emph{derecha} del valor crítico. Si la tabla da áreas a la izquierda, buscar $1-$ subíndice.
+
+\subsection{4.1 Media $\mu$, con $z$}
+\cuando $\sigma$ conocida y población normal, o $n>30$ (si no hay $\sigma$, usar $S$).
+\[
+z=\frac{\xb-\mu}{\sigma/\sqrt n}\qquad\clave{\xb-z_{\alpha/2}\frac{\sigma}{\sqrt n}\le\mu\le\xb+z_{\alpha/2}\frac{\sigma}{\sqrt n}}
+\]
+\textbf{Una cola} (``al menos'', ``a lo más''), con $z_\alpha$: $\mu\ge\xb-z_\alpha\frac{\sigma}{\sqrt n}$ (cota inferior) o $\mu\le\xb+z_\alpha\frac{\sigma}{\sqrt n}$ (cota superior).
+
+\ej $n=50$, $\xb=756$, $S=35$, $95\%$: $756\pm1.96\frac{35}{\sqrt{50}}=[746.30,\,765.70]$
+
+\subsection{4.2 Media $\mu$, con $t$}
+\cuando $\sigma$ desconocida, $n\le30$, población aprox.\ normal. $gl=n-1$.
+\[
+T=\frac{\xb-\mu}{S/\sqrt n}\qquad\clave{\xb\pm t_{\alpha/2,\,n-1}\frac{S}{\sqrt n}}
+\]
+\ej ventas usuales 20\,000; $n=25$, $\xb=19\,000$, $S=2\,000$, $95\%$: $t_{0.025,24}=2.064$, $19\,000\pm825.6=\langle18\,174.4,\;19\,825.6\rangle$. Como 20\,000 queda por encima del IC, sí hubo disminución.
+
+\textbf{Población finita:} si dan $N$ y $\frac nN>5\%$ (sin reemplazo), multiplicar el error estándar por $\sqrt{\frac{N-n}{N-1}}$: $\clave{\xb\pm t_{\alpha/2,\,n-1}\frac{S}{\sqrt n}\sqrt{\frac{N-n}{N-1}}}$ (igual con $z$ y $\sigma$).
+
+\subsection{4.3 Diferencia de medias $\mu_1-\mu_2$}
+\cuando comparar promedios de dos grupos. Muestras chicas: poblaciones normales. $c=z$ o $t$ según el caso; $EE$: error estándar.
+\[
+\clave{(\xb_1-\xb_2)\pm c_{\alpha/2}\,EE}
+\]
+{\renewcommand{\arraystretch}{1.9}\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Caso (muestras independientes) & $EE$ & Usar \\
+\midrule
+(a) $\sigma$ conocidas (o $n_1,n_2>30$) & $\sqrt{\frac{\sigma_1^2}{n_1}+\frac{\sigma_2^2}{n_2}}$ & $z$ \\
+(b) $\sigma_1^2=\sigma_2^2$ desconocidas & $\sqrt{\frac{S_c^2}{n_1}+\frac{S_c^2}{n_2}}$ & $t$, $n_1+n_2-2$ gl \\
+\bottomrule
+\end{tabular}}
+\[
+S_c^2=\frac{(n_1-1)S_1^2+(n_2-1)S_2^2}{n_1+n_2-2}
+\]
+\textbf{(c) No normales:} si $n_1,n_2>30$, como (a); si son chicas, Mann-Whitney (9.6).
+
+\textbf{Interpretar:} IC contiene 0 $\Rightarrow$ no se evidencia diferencia; todo positivo $\Rightarrow\mu_1>\mu_2$; todo negativo $\Rightarrow\mu_1<\mu_2$.
+
+\ej (b), $90\%$: $n_1=12$, $\xb_1=85$, $S_1=4$; $n_2=10$, $\xb_2=81$, $S_2=5$. $S_c^2=\frac{11(16)+9(25)}{20}=20.05$, $EE=\sqrt{\frac{20.05}{12}+\frac{20.05}{10}}=1.917$; $4\pm1.725(1.917)=\langle0.69,\,7.31\rangle$, luego $\mu_1>\mu_2$.
+
+\subsection{4.4 Proporción $P$}
+\cuando población binomial (sí/no) y $n$ grande ($n\ph,\,n\qh\ge5$). $\qh=1-\ph$.
+\[
+\clave{\ph\pm z_{\alpha/2}\sqrt{\frac{\ph\,\qh}{n}}},\qquad \ph=\frac xn
+\]
+\ej 140 de 200, $95\%$: $0.70\pm1.96\sqrt{\frac{0.7(0.3)}{200}}=[0.64,\,0.76]$
+
+\subsection{4.5 Diferencia de proporciones $P_1-P_2$}
+\cuando dos muestras independientes grandes.
+\[
+\clave{(\ph_1-\ph_2)\pm z_{\alpha/2}\sqrt{\frac{\ph_1\qh_1}{n_1}+\frac{\ph_2\qh_2}{n_2}}}
+\]
+\textbf{Interpretar:} IC contiene 0 $\Rightarrow$ no se evidencia diferencia; todo positivo $\Rightarrow P_1>P_2$; todo negativo $\Rightarrow P_1<P_2$.
+
+\ej $75\%$ de 300 y $66\%$ de 200, $95\%$:\\ $0.09\pm1.96\sqrt{\frac{0.75(0.25)}{300}+\frac{0.66(0.34)}{200}}$ $=0.09\pm0.082=[0.008,\,0.172]$, luego $P_1>P_2$.
+
+\subsection{4.6 Varianza $\sigma^2$}
+\cuando población normal. $gl=n-1$.
+\[
+\chi^2=\frac{(n-1)S^2}{\sigma^2}\qquad\clave{\frac{(n-1)S^2}{\chi^2_{\alpha/2,\,n-1}}\le\sigma^2\le\frac{(n-1)S^2}{\chi^2_{1-\alpha/2,\,n-1}}}
+\]
+El $\chi^2$ \emph{mayor} va en el límite inferior. Para $\sigma$: raíz cuadrada de ambos límites. Útil: $(n-1)S^2=\sum f_i(x_i-\xb)^2$.
+
+\ej 10 cajas, $9S^2=0.48$, $95\%$: $\chi^2_{0.025,9}=19.02$, $\chi^2_{0.975,9}=2.70$; $\langle\frac{0.48}{19.02},\frac{0.48}{2.70}\rangle=\langle0.025,\,0.178\rangle$; para $\sigma$: $\langle0.159,\,0.422\rangle$
+
+\subsection{4.7 Razón de varianzas $\sigma_1^2/\sigma_2^2$}
+\cuando comparar variabilidad de dos poblaciones normales independientes. $F=\dfrac{S_1^2/\sigma_1^2}{S_2^2/\sigma_2^2}$ con $(n_1-1,\,n_2-1)$ gl.
+\[
+\clave{\frac{S_1^2}{S_2^2}\cdot\frac{1}{F_{\alpha/2}(n_1-1,n_2-1)}\le\frac{\sigma_1^2}{\sigma_2^2}\le\frac{S_1^2}{S_2^2}\cdot F_{\alpha/2}(n_2-1,n_1-1)}
+\]
+Abajo se \emph{divide}; arriba se \emph{multiplica} con los gl \emph{invertidos}.
+
+\textbf{Interpretar:} IC contiene 1 $\Rightarrow$ las varianzas pueden ser iguales; todo $>1\Rightarrow\sigma_1^2>\sigma_2^2$; todo $<1\Rightarrow\sigma_1^2<\sigma_2^2$.
+
+\ej $n_1=16$, $S_1^2=280$, $n_2=10$, $S_2^2=200$, $90\%$: $F_{0.05}(15,9)=3.01$, $F_{0.05}(9,15)=2.59$; $\langle\frac{1.4}{3.01},\,1.4(2.59)\rangle=\langle0.465,\,3.63\rangle$. Contiene 1: pueden ser iguales.
+
+\section{Tamaño de la muestra}
+\cuando se fija el error máximo $e$ (mitad del ancho del IC). \textbf{Siempre redondear hacia arriba.}
+\[
+e=z_{\alpha/2}\frac{\sigma}{\sqrt n}\quad
+\clave{n=\frac{z_{\alpha/2}^2\,\sigma^2}{e^2}}\ \text{(media)}\quad
+\clave{n=\frac{z_{\alpha/2}^2\,\ph\,\qh}{e^2}}\ \text{(proporción)}
+\]
+Si no hay $\ph$ previo, usar $\ph=0.5$. Si dan el ancho total $A$: $e=A/2$.
+
+\ej $\sigma=100$, $e=18$, $95\%$: $n=\frac{1.96^2(100)^2}{18^2}=118.57\to119$.\quad
+\ej $\sigma=3$, $e=0.5$, $90\%$: $n=\frac{1.645^2(3)^2}{0.5^2}=97.4\to98$.
+
+\section{Regresión y correlación lineal simple}
+\textbf{Regresión:} busca la función que da $y$ (dependiente, aleatoria) a partir de $x$ (independiente); sirve para \emph{predecir}. \textbf{Correlación:} $x,y$ son ambas aleatorias; mide \emph{si hay y cuán fuerte es} la relación lineal.
+
+\textbf{Diagrama de dispersión:} graficar los puntos $(x_i,y_i)$. Nube que sube: relación directa ($b,r>0$); que baja: inversa ($b,r<0$); sin forma: no hay relación lineal. La recta se traza con $(0,a)$ y $(\xb,\bar y)$, por donde siempre pasa.
+
+\subsection{6.1 Sumas de cuadrados}
+Calcular primero; tabla con columnas $x,\,y,\,x^2,\,y^2,\,xy$.
+\[
+SS_x=\sum x^2-\frac{(\sum x)^2}{n}\qquad SS_y=\sum y^2-\frac{(\sum y)^2}{n}
+\]
+\[
+SS_{xy}=\sum xy-\frac{\sum x\sum y}{n}
+\]
+Equivalen a $\sum(x_i-\xb)^2$, $\sum(y_i-\bar y)^2$ y $\sum(x_i-\xb)(y_i-\bar y)$.
+
+\subsection{6.2 Recta de regresión de $y$ en $x$}
+Modelo $y=\alpha+\beta x+\varepsilon$, $\beta\ne0$ (aquí $\alpha,\beta$ son ordenada y pendiente, no niveles). Se estima con (3.3):
+\[
+\clave{\hat y=a+bx},\qquad \clave{b=\frac{SS_{xy}}{SS_x}},\qquad \clave{a=\bar y-b\,\xb}
+\]
+\textbf{Usar:} reemplazar $x$ para predecir $\hat y$; residuo $e_i=y_i-\hat y_i$. $b$: cambio de $\hat y$ por cada unidad de $x$; $a$: valor de $\hat y$ en $x=0$. Si $x$ es tiempo (serie de tiempo), es la recta de \emph{tendencia}.
+
+$\hat y$ estima $\mu_{y/x}$: la media de $y$ para ese $x$ (los valores de $y$ varían alrededor de ella).
+
+\textbf{Recta de $x$ en $y$} (si $x$ es la dependiente): $\hat x=a'+b'y$, $a'=\xb-b'\bar y$,
+$\clave{b'=\frac{n\sum xy-\sum x\sum y}{n\sum y^2-(\sum y)^2}}$. No es despejar la otra recta.
+
+\subsection{6.3 Covarianza}
+Signo $+$: relación directa; $-$: inversa.
+\[
+\text{Muestral: }\frac{SS_{xy}}{n-1}=\frac{n\sum xy-\sum x\sum y}{n(n-1)}\qquad
+\text{Con } n\text{: }\frac{\sum f_{ij}x_iy_j}{n}-\xb\,\bar y
+\]
+$\mathrm{cov}(x,x)=\mathrm{var}(x)$;\; $\mathrm{cov}(x,y)=\mathrm{cov}(y,x)$;\; $\mathrm{cov}(ax,y)=\mathrm{cov}(x,ay)=a\,\mathrm{cov}(x,y)$;\\
+$\mathrm{cov}(x+y,z)=\mathrm{cov}(x,z)+\mathrm{cov}(y,z)$;\; $\mathrm{var}(x\pm y)=\mathrm{var}(x)+\mathrm{var}(y)\pm2\,\mathrm{cov}(x,y)$.\\
+Independientes $\Rightarrow\mathrm{cov}=0$ (no al revés); $\mathrm{cov}\ne0\Rightarrow$ dependientes.
+
+\textbf{Tabla de doble entrada} (pares con frecuencia $f_{ij}$): los totales de fila $f_{i\cdot}$ y de columna $f_{\cdot j}$ son las \emph{frecuencias marginales}; $n$ = total general.
+\[
+\xb=\frac{\sum x_if_{i\cdot}}{n},\quad \bar y=\frac{\sum y_jf_{\cdot j}}{n},\ \ S_x^2=\frac{\sum x_i^2f_{i\cdot}}{n}-\xb^2,\ \ S_y^2=\frac{\sum y_j^2f_{\cdot j}}{n}-\bar y^2
+\]
+\[
+\mathrm{cov}=\frac{\sum\sum f_{ij}x_iy_j}{n}-\xb\,\bar y,\qquad r=\frac{\mathrm{cov}}{S_xS_y},\qquad b=\frac{\mathrm{cov}}{S_x^2},\qquad a=\bar y-b\,\xb
+\]
+\ej hijos ($x$) e hijas ($y$) de 100 familias:
+
+{\footnotesize\centering\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}c|cccc|c@{}}
+\toprule
+$x\backslash y$ & 0 & 1 & 2 & 3 & $f_{i\cdot}$ \\
+\midrule
+0 & 10 & 15 & 15 & 3 & 43 \\
+1 & 10 & 12 & 7 & 2 & 31 \\
+2 & 8 & 4 & 3 & 1 & 16 \\
+3 & 3 & 2 & 1 & 0 & 6 \\
+4 & 2 & 1 & 1 & 0 & 4 \\
+\midrule
+$f_{\cdot j}$ & 33 & 34 & 27 & 6 & 100 \\
+\bottomrule
+\end{tabular}\par}
+
+$\xb=\frac{97}{100}=0.97$, $\bar y=\frac{106}{100}=1.06$; $S_x^2=2.13-0.97^2=1.189$, $S_y^2=1.96-1.06^2=0.836$; $\sum\sum f_{ij}x_iy_j=82$, $\mathrm{cov}=0.82-0.97(1.06)=-0.208$; $r=\frac{-0.208}{\sqrt{1.189(0.836)}}=-0.21$: inversa y débil. $\hat y=1.23-0.175x$.
+
+\subsection{6.4 Correlación de Pearson $r$}
+\cuando piden grado o fuerza de la relación lineal.
+\[
+\clave{r=\frac{SS_{xy}}{\sqrt{SS_x\,SS_y}}=\frac{n\sum xy-\sum x\sum y}{\sqrt{n\sum x^2-(\sum x)^2}\sqrt{n\sum y^2-(\sum y)^2}}}
+\]
+También $r=\mathrm{cov}(x,y)/(S_xS_y)$, todo con el mismo divisor ($n$ o $n-1$). $-1\le r\le1$, mismo signo que $b$. $r=\pm1$: perfecta; cerca de $\pm1$: fuerte; $r=0$: sin relación \emph{lineal}.
+
+\subsection{6.5 Determinación $R^2$ y descomposición de la varianza}
+\cuando piden bondad de ajuste o ``qué porcentaje de $y$ explica $x$''.
+\[
+\clave{R^2=r^2\cdot100\%}\quad
+\!\underbrace{SS_y}_{\text{total}}=\underbrace{SS_R}_{\text{explicada}}+\underbrace{SS_E}_{\text{inexplicada}}\ \ r^2=\frac{SS_R}{SS_y}=1-\frac{SS_E}{SS_y}
+\]
+\[
+SS_R=b\,SS_{xy}\qquad \clave{SS_E=\sum(y_i-\hat y_i)^2=SS_y-b\,SS_{xy}}
+\]
+
+\subsection{6.6 Inferencia: pendiente $\beta$ y correlación}
+Con $t$ y $gl=n-2$. Varianza residual $S^2=\dfrac{SS_E}{n-2}$.
+\[
+\text{IC: }\clave{b\pm t_{\alpha/2,\,n-2}\frac{S}{\sqrt{SS_x}}}\qquad
+\text{Prueba: }\clave{T=\frac{b-\beta_0}{S/\sqrt{SS_x}}}
+\]
+\textbf{Prueba} $H_0\!:\beta=\beta_0$. Rechazar $H_0$ si:
+$|T|>t_{\alpha/2}$ ($H_1\!:\beta\ne\beta_0$); $T>t_\alpha$ ($H_1\!:\beta>\beta_0$); $T<-t_\alpha$ ($H_1\!:\beta<\beta_0$). ``¿Hay relación lineal?'': $\beta_0=0$; si el IC no contiene 0, sí la hay.
+
+\textbf{Correlación} $H_0\!:\rho=0$ ($\rho$: correlación poblacional): $\clave{T=\dfrac{r\sqrt{n-2}}{\sqrt{1-r^2}}}$, $gl=n-2$, mismas reglas. Da el mismo $T$ que $\beta=0$.
+
+\textit{Ej.\ completo:} $x$: 0, 3, 5, 8, 10; $y$: 2, 5, 6, 9, 11. $n=5$, $\sum x=26$, $\sum y=33$, $\sum x^2=198$, $\sum y^2=267$, $\sum xy=227$.
+\begin{itemize}
+\item $SS_x=198-\frac{26^2}{5}=62.8$;\; $SS_y=49.2$;\; $SS_{xy}=227-\frac{26(33)}{5}=55.4$
+\item $b=\frac{55.4}{62.8}=0.8822$;\; $a=6.6-0.8822(5.2)=2.01$;\; $\hat y=2.01+0.88x$
+\item $r=\frac{55.4}{\sqrt{62.8(49.2)}}=0.997$ (directa, muy fuerte);\; $R^2=99.3\%$
+\item $SS_R=\frac{55.4^2}{62.8}=48.872$;\; $SS_E=0.328$;\; $S=\sqrt{0.328/3}=0.331$
+\item IC $95\%$, $t_{0.025,3}=3.182$: $0.882\pm3.182\frac{0.331}{\sqrt{62.8}}=\langle0.749,\,1.015\rangle$
+\item $H_0\!:\beta=0$: $T=\frac{0.882}{0.331/\sqrt{62.8}}=21.1>3.182$: se rechaza, hay relación.
+\end{itemize}
+No redondear $b$ antes de hallar $SS_E$: cambia mucho el resultado.
+
+\subsection{6.7 Regresión no lineal}
+\cuando el diagrama muestra una curva. La exponencial y la potencial se vuelven rectas con logaritmos: se aplica 6.2 a los datos transformados y al final se deshace el logaritmo.\\[2pt]
+{\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Modelo & Transformar & Recta con & Deshacer \\
+\midrule
+$y=ab^x$ (exponencial) & $\log y=\log a+x\log b$ & $(x,\log y)$ & $10^{A}$, $10^{B}$ \\
+$y=ax^b$ (potencial) & $\log y=\log a+b\log x$ & $(\log x,\log y)$ & $10^{A}$, $B$ \\
+\bottomrule
+\end{tabular}}
+
+``Deshacer'' da $a$ y $b$; $A$, $B$: ordenada y pendiente de la recta transformada. \textbf{Cuadrática} $y=a+bx+cx^2$: minimizar $S=\sum(y-\hat y)^2$ con $\frac{\partial S}{\partial a}=\frac{\partial S}{\partial b}=\frac{\partial S}{\partial c}=0$, que da
+\[
+\begin{cases}
+na+b\sum x+c\sum x^2=\sum y\\
+a\sum x+b\sum x^2+c\sum x^3=\sum xy\\
+a\sum x^2+b\sum x^3+c\sum x^4=\sum x^2y
+\end{cases}
+\]
+\ej exponencial: $x$: 1, 2, 3, 4; $y$: 6, 12, 24, 48. $\log y$: 0.778, 1.079, 1.380, 1.681. Recta: $B=0.301$, $A=0.477$; $a=10^{0.477}=3$, $b=10^{0.301}=2$: $\hat y=3(2^x)$.
+
+\ej cuadrática: $(0,4)$, $(1,4)$, $(-1,6)$: $3a+2c=14$, $2b=-2$, $2a+2c=10$; $\hat y=4-x+x^2$.
+
+\section{Prueba de hipótesis: conceptos}
+\textbf{Hipótesis estadística:} afirmación sobre un parámetro de la población, que una muestra puede contradecir o no. Ej.: $\mu\le1.60$; $\sigma^2=180$; $P\le0.06$; $\mu_A>\mu_B$.
+\begin{itemize}
+\item \textbf{Nula $H_0$} (``de ninguna diferencia''): la que se comprueba. Se escribe \emph{siempre con igualdad}: $\mu=\mu_0$, $\mu_A=\mu_B$.
+\item \textbf{Alterna $H_1$} (hipótesis de investigación): la que queda si se rechaza $H_0$ ($\ne,<,>$).
+\end{itemize}
+\textbf{Región crítica o de rechazo (RR):} valores muestrales con los que se rechaza $H_0$; $P(RR)=\alpha$ si $H_0$ es cierta. \textbf{Región de aceptación (RA):} el resto. $1-\alpha$: coeficiente de confianza.
+
+\subsection{7.1 Tipos de prueba}
+Los define el signo de $H_1$. El valor crítico se llama $c$ ($z$ o $t$).\\[2pt]
+{\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Tipo & $H_1$ & El enunciado dice & Rechazar $H_0$ si \\
+\midrule
+Bilateral & $\theta\ne\theta_0$ & cambió, difiere, es distinto & $|\text{Est.}|>c_{\alpha/2}$ \\
+Cola derecha & $\theta>\theta_0$ & aumentó, supera, más de & $\text{Est.}>c_{\alpha}$ \\
+Cola izquierda & $\theta<\theta_0$ & disminuyó, menos de & $\text{Est.}<-c_{\alpha}$ \\
+\bottomrule
+\end{tabular}}
+
+\textbf{Si el enunciado trae $\le$ o $\ge$:} si es lo que se \emph{investiga}, $H_1$ toma ese sentido ($\mu\le1.60$ da $H_0\!:\mu=1.60$, $H_1\!:\mu<1.60$, cola izquierda). Si es una \emph{garantía} que se pone en duda, $H_1$ es lo contrario (10.2).
+
+\textbf{Paramétricas} (sec.\ 8): sobre $\mu$, $P$, $\sigma^2$, suponen una distribución. \textbf{No paramétricas} (sec.\ 9): no la suponen.
+
+\subsection{7.2 Tipos de errores}\mbox{}\\[2pt]
+{\begin{tabular}{@{}lll@{}}
+\toprule
+Decisión & $H_0$ verdadera & $H_0$ falsa \\
+\midrule
+No rechazar $H_0$ & Correcto ($1-\alpha$) & \textbf{Error tipo II} ($\beta$) \\
+Rechazar $H_0$ & \textbf{Error tipo I} ($\alpha$) & Correcto: \textbf{potencia} ($1-\beta$) \\
+\bottomrule
+\end{tabular}}
+
+$\alpha=P(\text{rechazar }H_0\mid H_0\text{ verdadera})$: \emph{nivel de significancia} o coeficiente de riesgo (usual: 0.05 o 0.01). $\beta=P(\text{no rechazar }H_0\mid H_0\text{ falsa})$. Con $n$ fijo, bajar $\alpha$ sube $\beta$; aumentar $n$ permite reducir ambos.
+
+\ej $H_0$: el servidor cumple. Tipo I: acusarlo de incumplir cuando cumple. Tipo II: darlo por bueno cuando incumple.
+
+\subsection{7.3 Pasos}
+(1) Plantear $H_0$ y $H_1$. (2) Fijar $\alpha$. (3) Elegir estadístico y verificar condiciones. (4) Hallar valor crítico y regiones. (5) Calcular el estadístico. (6) Decidir. (7) Concluir en el contexto.
+
+\textbf{Valor $p$:} el menor $\alpha$ con el que se rechaza $H_0$; entre 0 y 1. Alternativa a comparar con el valor crítico:
+\[
+\clave{p=2P(Z>|Z_c|)}\ \text{bilateral}\qquad\clave{p=P(Z>|Z_c|)}\ \text{una cola}
+\]
+\textbf{Si $p\le\alpha$ se rechaza $H_0$; si $p>\alpha$, no.} En una cola vale si $Z_c$ cae del lado de $H_1$; si cae del otro, $p>0.5$ y no se rechaza. Área $P(Z>z)$: tabla de la sec.\ 11.
+
+\textbf{Cuatro formas equivalentes de decidir} (bilateral; ejemplo de las lámparas, 8.1: $\mu_0=2100$, $\xb=2080$, $\sigma/\sqrt n=30$, $\alpha=0.05$):\\[2pt]
+{\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Forma & Se acepta $H_0$ si & Lámparas \\
+\midrule
+1. Estandarizada & $Z_c$ cae entre $\mp z_{\alpha/2}$ & $-0.67$ en $[-1.96,\,1.96]$ \\
+2. Con el IC & $\mu_0$ cae en $\xb\pm z_{\alpha/2}\,\sigma/\sqrt n$ & 2100 en $[2021.2,\,2138.8]$ \\
+3. Con la media & $\xb$ cae en $\mu_0\pm z_{\alpha/2}\,\sigma/\sqrt n$ & 2080 en $[2041.2,\,2158.8]$ \\
+4. Valor $p$ & $p>\alpha$ & $0.503>0.05$ \\
+\bottomrule
+\end{tabular}}
+
+\textbf{Redactar:} ``Con $\alpha=\dots$, [\emph{hay / no hay}] evidencia suficiente para afirmar que [$H_1$]''. ``Se acepta $H_0$'' se usa como ``no se rechaza''; no demuestra que sea cierta.
+
+\section{Pruebas paramétricas}
+\subsection{8.1 Una media $\mu$} $H_0\!:\mu=\mu_0$
+\[
+\clave{Z=\frac{\xb-\mu_0}{\sigma/\sqrt n}}\ \begin{array}{@{}l@{}}\sigma\text{ conocida}\\ \text{o } n>30\,(\sigma\approx S)\end{array}\quad
+\clave{T=\frac{\xb-\mu_0}{S/\sqrt n}}\ \begin{array}{@{}l@{}}n\le30,\text{ normal,}\\ gl=n-1\end{array}
+\]
+\ej lámparas: se garantizan 2100 h, $\sigma=300$; $n=100$, $\xb=2080$, $\alpha=0.05$. $H_1\!:\mu\ne2100$. $Z=\frac{2080-2100}{300/\sqrt{100}}=-0.67$, en RA ($|Z|<1.96$): no se rechaza $H_0$. Con valor $p$: $2P(Z>0.67)=2(0.2514)=0.503>0.05$, igual decisión.
+
+\ej visitas: se afirma $\mu=40$, se cree que son más; $n=8$, $\xb=42$, $S=2$, $\alpha=0.05$. $H_1\!:\mu>40$. $T=\frac{42-40}{2/\sqrt8}=2.83>t_{0.05,7}=1.895$: se rechaza, superan 40. Valor $p$ con tabla $t$: 2.83 está entre 2.365 y 2.998, así que $0.01<p<0.025$, menor que $0.05$.
+
+\ej ingresos: $\mu=152$; 158, 152, 154, 156, 151, 150, 153, 155, 157; ¿cambió? $\alpha=0.05$. $\xb=154$, $S=2.739$, $T=\frac{154-152}{2.739/3}=2.19<t_{0.025,8}=2.306$: no hay evidencia de cambio.
+
+\subsection{8.2 Dos medias $\mu_1-\mu_2$} $H_0\!:\mu_1-\mu_2=d_0$ (casi siempre $d_0=0$)
+\[
+\clave{\text{Est.}=\frac{(\xb_1-\xb_2)-d_0}{EE}}
+\]
+Casos, $EE$ y gl: los de 4.3.
+
+\ej (a) exámenes: $n_1=40$, $\xb_1=74$, $S_1=8$; $n_2=50$, $\xb_2=78$, $S_2=7$; ¿difieren? $\alpha=0.05$. $Z=\frac{74-78}{\sqrt{64/40+49/50}}=-2.49$; $|Z|>1.96$: se rechaza $H_0$, sí difieren.
+
+\ej (a) ¿rinde más el grupo B? $n_A=25$, $\xb_A=78$, $\sigma_A^2=81$; $n_B=15$, $\xb_B=85$, $\sigma_B^2=25$. $H_1\!:\mu_A<\mu_B$. $Z=\frac{78-85}{\sqrt{81/25+25/15}}=-3.16<-1.645$: sí ($\alpha=0.05$).
+
+\ej (b) datos de 4.3, $H_1\!:\mu_1>\mu_2$, $\alpha=0.05$: $T=\frac{85-81}{1.917}=2.09>t_{0.05,20}=1.725$: se rechaza, $\mu_1>\mu_2$.
+
+\subsection{8.3 Una proporción $P$}
+$H_0\!:P=p_0$. Requiere $np_0\ge5$ y $n(1-p_0)\ge5$.
+\[
+\clave{Z=\frac{\ph-p_0}{\sqrt{p_0(1-p_0)/n}}}
+\]
+En la prueba la raíz lleva $p_0$; en el IC (4.4) lleva $\ph$.
+
+\ej 25 de 1000 no conocen un producto; ¿son más del $3\%$? $\alpha=0.01$. $H_0\!:P=0.03$, $H_1\!:P>0.03$. $\ph=0.025$, $Z=\frac{0.025-0.03}{\sqrt{0.03(0.97)/1000}}=-0.93<2.326$: no se apoya. Como $\ph<0.03$, $Z_c$ cae del lado opuesto: $p=1-0.1762=0.82$. Otro caso, paso a paso: 10.2.
+
+\subsection{8.4 Una varianza $\sigma^2$}
+$H_0\!:\sigma^2=\sigma_0^2$. Población normal, $gl=n-1$.
+\[
+\clave{\chi^2=\frac{(n-1)S^2}{\sigma_0^2}}
+\]
+\textbf{Rechazar si:} $\chi^2<\chi^2_{1-\alpha}$ (``menos variable'', $H_1\!:\sigma^2<\sigma_0^2$); $\chi^2>\chi^2_{\alpha}$ (``más variable'', $>$); $\chi^2<\chi^2_{1-\alpha/2}$ o $\chi^2>\chi^2_{\alpha/2}$ ($\ne$).
+
+\ej varianza histórica 1.44; $n=21$, $S^2=1.05$; ¿menos variable? $\alpha=0.05$. $\chi^2=\frac{20(1.05)}{1.44}=14.58>\chi^2_{0.95,20}=10.85$: no está en la cola izquierda, no se rechaza; no se prueba que sea menos variable.
+
+\subsection{8.5 Dos proporciones $P_1-P_2$} $H_0\!:P_1=P_2$. Muestras grandes, aleatorias e independientes. $\ph$: proporción ponderada.
+\[
+\clave{Z=\frac{(\ph_1-\ph_2)-0}{\sqrt{\ph(1-\ph)\left(\frac1{n_1}+\frac1{n_2}\right)}}},\qquad \ph=\frac{n_1\ph_1+n_2\ph_2}{n_1+n_2}=\frac{x_1+x_2}{n_1+n_2}
+\]
+\ej 225 de 300 y 132 de 200, ¿difieren? $\alpha=0.05$: $\ph=\frac{357}{500}=0.714$, $Z=\frac{0.75-0.66}{0.0413}=2.18>1.96$: se rechaza, difieren.
+
+\textbf{Dos varianzas} $H_0\!:\sigma_1^2=\sigma_2^2$ (bilateral): se rechaza si el IC de $\sigma_1^2/\sigma_2^2$ (4.7) no contiene 1.
+
+\section{Pruebas no paramétricas}
+\cuando no se puede suponer la distribución de la población; muestras chicas de poblaciones no normales; datos cualitativos (nominales u ordinales). Las principales son las tres de $\chi^2$, que trabajan con \emph{conteos}.\\[2pt]
+{\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.62\linewidth}l@{}}
+\toprule
+Situación & Prueba \\
+\midrule
+\emph{Una} muestra, \emph{dos} características: ¿se relacionan? & $\chi^2$ independencia (9.1) \\
+\emph{Una} muestra, \emph{una} variable: ¿sigue tal distribución? & $\chi^2$ bondad de ajuste (9.2) \\
+\emph{Varias} muestras, una característica: ¿son iguales? & $\chi^2$ homogeneidad (9.3) \\
+\midrule
+Mediana, o pares; solo signo & Signos (9.4) \\
+Pares; signo y magnitud & Wilcoxon (9.5) \\
+2 grupos independientes, no normales & Mann-Whitney (9.6) \\
+3 o más grupos independientes, no normales & Kruskal-Wallis (9.7) \\
+\bottomrule
+\end{tabular}}
+
+\textbf{Común a las tres $\chi^2$.} Comparan lo \emph{observado} con lo \emph{esperado} si $H_0$ fuera cierta:
+\[
+\clave{\chi_c^2=\sum\frac{(\text{observada}-\text{esperada})^2}{\text{esperada}}}
+\]
+Si se parecen, $\chi_c^2\approx0$; si difieren mucho, crece. Por eso siempre es \textbf{cola derecha: rechazar $H_0$ si $\chi_c^2>\chi_\alpha^2$}.
+
+{\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\linewidth,height=3cm,axis lines=left,axis y line=none,xmin=0,xmax=12.5,ymin=0,ymax=0.21,clip=false,
+ xtick={0,7.81},xticklabels={$0$,$\chi^2_\alpha$},tick label style={font=\footnotesize},samples=90]
+\addplot[draw=none,fill=black!12,domain=0.001:7.81]{0.18394*x*exp(-x/2)}\closedcycle;
+\addplot[draw=none,fill=black!60,domain=7.81:12]{0.18394*x*exp(-x/2)}\closedcycle;
+\addplot[thick,domain=0.001:12]{0.18394*x*exp(-x/2)};
+\node[font=\footnotesize] at (axis cs:3.2,0.06) {Aceptación};
+\node[font=\footnotesize,anchor=west] at (axis cs:7.8,0.085) {Rechazo ($\alpha$)};
+\end{axis}
+\end{tikzpicture}\par}
+
+\textbf{Condición:} toda frecuencia esperada $\ge5$; si no, juntar clases vecinas. \textbf{Pasos:} (1) $H_0$ y $H_1$; (2) $\alpha$; (3) esperadas y $\chi_c^2$; (4) regiones; (5) decisión; (6) conclusión.
+
+\textbf{Tabla de contingencia} ($r$ filas, $k$ columnas): $n_{ij}$ observadas, con totales de fila $n_{i\cdot}$ y de columna $n_{\cdot j}$ (marginales):
+
+{\centering
+\begin{tabular}{@{}c|cccc|c@{}}
+\toprule
+ & $A_1$ & $A_2$ & $\cdots$ & $A_k$ & Total \\
+\midrule
+$B_1$ & $n_{11}$ & $n_{12}$ & $\cdots$ & $n_{1k}$ & $n_{1\cdot}$ \\
+$\vdots$ & $\vdots$ & $\vdots$ & & $\vdots$ & $\vdots$ \\
+$B_r$ & $n_{r1}$ & $n_{r2}$ & $\cdots$ & $n_{rk}$ & $n_{r\cdot}$ \\
+\midrule
+Total & $n_{\cdot1}$ & $n_{\cdot2}$ & $\cdots$ & $n_{\cdot k}$ & $n$ \\
+\bottomrule
+\end{tabular}\par}
+
+\subsection{9.1 $\chi^2$ de independencia}
+$H_0$: $X$ es independiente de $Y$;\; $H_1$: están relacionadas.
+\[
+\clave{e_{ij}=\frac{n_{i\cdot}\;n_{\cdot j}}{n}},\qquad \chi_c^2=\sum_i\sum_j\frac{(n_{ij}-e_{ij})^2}{e_{ij}},\qquad gl=(k-1)(r-1)
+\]
+\ej ¿deporte y depresión se relacionan? 100 jóvenes, $\alpha=0.05$. Esperadas entre paréntesis:
+
+{\centering
+\begin{tabular}{@{}l|cc|c@{}}
+\toprule
+ & Sin depresión & Con depresión & Total \\
+\midrule
+Deportistas & 38 (32.43) & 9 (14.57) & 47 \\
+No deportistas & 31 (36.57) & 22 (16.43) & 53 \\
+\midrule
+Total & 69 & 31 & 100 \\
+\bottomrule
+\end{tabular}\par}
+
+$e_{11}=\frac{47(69)}{100}=32.43$. $\chi_c^2=\frac{(38-32.43)^2}{32.43}+\dots+\frac{(22-16.43)^2}{16.43}=5.82>\chi^2_{0.05,1}=3.84$: se rechaza $H_0$, hay relación.
+
+\ej notas y concepto de sí mismo: filas $(55,20)$ y $(30,45)$. $e=42.5$ y $32.5$ en ambas; $\chi_c^2=16.97>3.84$: se rechaza, se relacionan.
+
+\subsection{9.2 $\chi^2$ de bondad de ajuste}
+$H_0$: la muestra proviene de la distribución $f_0$;\; $H_1$: no.
+\[
+\clave{e_i=n\,p_i},\qquad \chi_c^2=\sum_{i=1}^k\frac{(o_i-e_i)^2}{e_i},\qquad \clave{gl=k-r-1}
+\]
+$p_i$: probabilidad de la clase $i$ según $f_0$; $k$: clases \emph{después} de agrupar; $r$: parámetros estimados con la muestra (0 si el enunciado los da).\\[2pt]
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lll@{}}
+\toprule
+$f_0$ & $p_i$ & $r$ si se estima \\
+\midrule
+Uniforme & $1/k$ & 0 \\
+Poisson & $e^{-\lambda}\lambda^x/x!$,\; $\hat\lambda=\xb$ & 1 \\
+Binomial & $\binom mx p^x(1-p)^{m-x}$ & 1 \\
+Exponencial (media $\lambda$) & $P(a<X<b)=e^{-a/\lambda}-e^{-b/\lambda}$ & 1 \\
+\bottomrule
+\end{tabular}}
+
+\ej \textbf{(uniforme)} ¿se eligen al azar los 4 canales de una máquina? $\alpha=0.05$, $e_i=70/4=17.5$:
+
+{\centering
+\begin{tabular}{@{}l|cccc|c@{}}
+\toprule
+Canal & 1 & 2 & 3 & 4 & Suma \\
+\midrule
+$o_i$ & 13 & 22 & 18 & 17 & 70 \\
+$e_i$ & 17.5 & 17.5 & 17.5 & 17.5 & 70 \\
+$(o_i-e_i)^2/e_i$ & 1.157 & 1.157 & 0.014 & 0.014 & 2.343 \\
+\bottomrule
+\end{tabular}\par}
+
+$2.343<\chi^2_{0.05,3}=7.81$: no se rechaza, se eligen al azar.
+
+\ej \textbf{(Poisson)} plantas por cuadrante, $n=48$. $\hat\lambda=\frac{0(9)+1(9)+\dots+6(2)}{48}=2.1$; $e_0=48e^{-2.1}=5.88$. Con 4, 5 y 6 plantas $e<5$: se juntan.
+
+{\centering
+\begin{tabular}{@{}l|ccccc|c@{}}
+\toprule
+Plantas & 0 & 1 & 2 & 3 & 4 o más & Suma \\
+\midrule
+$o_i$ & 9 & 9 & 10 & 14 & $2+2+2=6$ & 48 \\
+$e_i$ & 5.88 & 12.34 & 12.96 & 9.07 & 7.75 & 48 \\
+$(o_i-e_i)^2/e_i$ & 1.66 & 0.90 & 0.68 & 2.68 & 0.40 & 6.31 \\
+\bottomrule
+\end{tabular}\par}
+
+$gl=5-1-1=3$ (se estimó $\lambda$): $6.31<7.81$, sí se ajusta a Poisson.
+
+\ej \textbf{(binomial)} neumáticos: muestras de 10 en 200 días, ¿$p=0.05$? $e_i=200p_i$: $119.7$ (0 defectos), $63.0$ (1), $17.2$ (2 o más). $gl=3-0-1=2$; con $\chi_c^2=8.26>5.99$ se rechaza.
+
+\ej \textbf{(exponencial)} 70 bombillas, $\lambda=200$ h. De 400 a 500 h, $e=3.73<5$: se junta con ``más de 500''.
+
+{\centering
+\begin{tabular}{@{}l|cccc|c@{}}
+\toprule
+Horas & 0--200 & 200--300 & 300--400 & más de 400 & Suma \\
+\midrule
+$o_i$ & 35 & 15 & 8 & $6+6=12$ & 70 \\
+$p_i$ & 0.632 & 0.145 & 0.088 & 0.135 & 1 \\
+$e_i$ & 44.25 & 10.13 & 6.15 & 9.47 & 70 \\
+$(o_i-e_i)^2/e_i$ & 1.93 & 2.34 & 0.56 & 0.67 & 5.50 \\
+\bottomrule
+\end{tabular}\par}
+
+$gl=4-0-1=3$: $5.50<7.81$, sí se ajusta a la exponencial ($\alpha=0.05$).
+
+\subsection{9.3 $\chi^2$ de homogeneidad}
+$H_0$: todas las muestras proceden de la misma población (iguales proporciones);\; $H_1$: no. Se calcula igual que 9.1: mismos $e_{ij}$, $\chi_c^2$ y $gl$.
+
+\textbf{¿Independencia u homogeneidad?} En homogeneidad se toman \emph{varias muestras de tamaño ya fijado} (300 por distrito); en independencia, \emph{una sola} que luego se clasifica.
+
+\ej votantes a favor de A, 300 por distrito, $\alpha=0.05$:
+
+{\centering\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l|cccc|c@{}}
+\toprule
+ & Tiabaya & Miraflores & Paucarpata & Cayma & Total \\
+\midrule
+A favor & 126 (109) & 103 (109) & 109 (109) & 98 (109) & 436 \\
+En contra & 174 (191) & 197 (191) & 191 (191) & 202 (191) & 764 \\
+\midrule
+Total & 300 & 300 & 300 & 300 & 1200 \\
+\bottomrule
+\end{tabular}\par}
+
+$e_{11}=\frac{436(300)}{1200}=109$. $\chi_c^2=6.43<\chi^2_{0.05,3}=7.81$: no se rechaza, no hay evidencia de que las proporciones difieran.
+
+\ej 3 distribuidores, 100 piezas de cada uno; defectuosas 16, 24 y 9. $e=16.33$ defectuosas y $83.67$ correctas; $\chi_c^2=8.24>\chi^2_{0.05,2}=5.99$: se rechaza, la fiabilidad difiere.
+
+\textbf{Pruebas de rangos (9.5 a 9.7), asignar rangos:} ordenar de menor a mayor y numerar $1,2,\dots$; a los empates, el promedio de sus posiciones.
+
+\subsection{9.4 Signos}
+$H_0$: mediana $=M_0$ (o mediana de $d_i$ $=0$). Anotar el signo de $x_i-M_0$ o de $d_i$; descartar ceros; $n=$ signos restantes; $S=$ n.º del signo que $H_1$ predice menos frecuente (bilateral: el menor).
+\[
+p=P(X\le S)=\sum_{i=0}^{S}\binom ni 0.5^n\ (\times2\text{ si bilateral})
+\]
+\[
+n\ge20:\quad Z=\frac{(S+0.5)-n/2}{\sqrt n/2}
+\]
+Rechazar si $p\le\alpha$ (o $Z<-z$). \ej 8 positivos y 2 negativos, bilateral: $p=2\cdot\frac{1+10+45}{1024}=0.109>0.05$. No se rechaza.
+
+\subsection{9.5 Wilcoxon (rangos con signo)}
+$H_0$: mediana de $d_i$ $=0$ (simétricas). (1) Hallar $d_i$, quitar ceros; (2) rangos de $|d_i|$; (3) sumar por signo: $W^+$, $W^-$, con $W^++W^-=\frac{n(n+1)}2$.
+\[
+\clave{W=\min(W^+,W^-)}\quad\text{Rechazar si }W\le W_{\text{tabla}}
+\]
+\[
+n>20:\quad Z=\frac{W-\frac{n(n+1)}4}{\sqrt{\frac{n(n+1)(2n+1)}{24}}}
+\]
+En una cola, $W$ es la suma del signo que $H_1$ predice menor.
+
+\ej $d$: $3,-1,5,4,-2,6,7,8$. $W^-=1+2=3$, $W^+=33$; $n=8$, bilateral, $\alpha=0.05$: $W=3\le3$. Se rechaza $H_0$.
+
+\subsection{9.6 Mann-Whitney $U$}
+$H_0$: ambas poblaciones son iguales. Rangos de \emph{todos} los datos juntos; $R_1,R_2$: suma de rangos de cada grupo.
+\[
+U_1=n_1n_2+\frac{n_1(n_1+1)}2-R_1,\quad U_2=n_1n_2-U_1,\quad \clave{U=\min(U_1,U_2)}
+\]
+Rechazar si $U\le U_{\text{tabla}}$. Muestras grandes ($>10$): $Z=\dfrac{U-n_1n_2/2}{\sqrt{n_1n_2(n_1+n_2+1)/12}}$, rechazar si $Z<-z$. En una cola, comprobar además que la diferencia va en el sentido de $H_1$.
+
+\ej A: 12, 15, 18, 20; B: 22, 25, 27, 30, 31. $R_1=10$, $U_1=20+10-10=20$, $U_2=0$; $U=0\le1$ (bilateral, $\alpha=0.05$). Se rechaza: difieren.
+
+\subsection{9.7 Kruskal-Wallis}
+$H_0$: los $k$ grupos son iguales. Rangos de todos juntos, $N=\sum n_i$, cada $n_i\ge5$.
+\[
+\clave{H=\frac{12}{N(N+1)}\sum_{i=1}^k\frac{R_i^2}{n_i}-3(N+1)}\quad\text{Rechazar si }H>\chi^2_{\alpha,\,k-1}
+\]
+\ej 3 grupos de 5, $R=20,40,60$: $H=\frac{12}{15(16)}\cdot\frac{20^2+40^2+60^2}{5}-48=8>\chi^2_{0.05,2}=5.99$. Se rechaza: al menos uno difiere.
+
+\section{Casos de aplicación}
+\subsection{10.1 Estimación: servidor del aula virtual}
+El contrato exige que \emph{no más del $10\%$} de las solicitudes tarde más de 200 ms. De $n=120$ solicitudes, $x=18$ fueron lentas. ¿Cumple, con $95\%$ de confianza?
+
+\textbf{Identificar:} cada solicitud es lenta o no (binomial) y hay un solo grupo $\Rightarrow$ IC para $P$ con $z$ (4.4).
+\begin{enumerate}
+\item \textbf{Estimación puntual:} $\ph=\frac{18}{120}=0.15$,\; $\qh=0.85$.
+\item \textbf{Condición:} $n\ph=18\ge5$ y $n\qh=102\ge5$: se puede usar $z$.
+\item \textbf{Margen de error:} $e=z_{0.025}\sqrt{\frac{\ph\qh}{n}}=1.96\sqrt{\frac{0.15(0.85)}{120}}=1.96(0.0326)=0.0639$.
+\item \textbf{IC:} $0.15\pm0.0639=\langle0.0861,\,0.2139\rangle$.
+\item \textbf{Tamaño para $e=0.05$} (5): con $\ph=0.15$, $n=\frac{1.96^2(0.15)(0.85)}{0.05^2}=195.92\to196$; sin información, $n=\frac{1.96^2(0.5)(0.5)}{0.05^2}=384.16\to385$.
+\end{enumerate}
+\textbf{Conclusión:} el $10\%$ cae \emph{dentro} del IC, así que la muestra no permite afirmar que cumple ni que incumple.
+
+\subsection{10.2 Prueba de hipótesis: el mismo servidor}
+¿Hay evidencia de que \emph{más del $10\%$} de las solicitudes supera 200 ms? $\alpha=0.03$.
+
+\textbf{Identificar:} ``evidencia de que más del'' $\Rightarrow$ prueba para $P$ (8.3), cola derecha (7.1).
+\begin{enumerate}
+\item \textbf{Hipótesis:} $H_0\!:P=0.10$ (cumple);\; $H_1\!:P>0.10$ (incumple).
+\item \textbf{Significancia:} $\alpha=0.03$.
+\item \textbf{Estadístico:} $Z$, pues $np_0=12\ge5$ y $n(1-p_0)=108\ge5$.
+\item \textbf{Regiones:} $z_{0.03}=1.8808$; rechazar si $Z_c>1.8808$.
+\item \textbf{Cálculo:} $Z_c=\dfrac{0.15-0.10}{\sqrt{0.10(0.90)/120}}=\dfrac{0.05}{0.02739}=1.83$.
+\item \textbf{Decisión:} $1.83<1.8808$, región de aceptación: no se rechaza $H_0$.
+\item \textbf{Conclusión:} con $\alpha=0.03$, no hay evidencia suficiente de que más del $10\%$ supere los 200 ms.
+\end{enumerate}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.95\linewidth,height=3.6cm,axis lines=left,axis y line=none,xlabel={$Z$},
+  xlabel style={at={(axis description cs:1.02,0)},anchor=west},
+  xmin=-3.4,xmax=3.6,ymin=0,ymax=0.44,clip=false,
+  xtick={0,1.8808},xticklabels={$0$,$1.8808$},tick align=outside,tick label style={font=\footnotesize},
+  samples=80,domain=-3.3:3.3]
+\addplot[draw=none,fill=black!12,domain=-3.3:1.8808]{exp(-x^2/2)/sqrt(2*pi)}\closedcycle;
+\addplot[draw=none,fill=black!60,domain=1.8808:3.3]{exp(-x^2/2)/sqrt(2*pi)}\closedcycle;
+\addplot[thick]{exp(-x^2/2)/sqrt(2*pi)};
+\draw[dashed] (axis cs:1.8808,0)--(axis cs:1.8808,0.2);
+\node[font=\footnotesize,align=center] at (axis cs:-0.2,0.15) {Aceptación\\$1-\alpha=0.97$};
+\node[font=\footnotesize,align=left,anchor=west] at (axis cs:2.05,0.17) {Rechazo\\$\alpha=0.03$};
+\fill (axis cs:1.826,0) circle[radius=1.6pt];
+\draw[->] (axis cs:1.2,0.36)--(axis cs:1.81,0.015);
+\node[font=\footnotesize,anchor=south west] at (axis cs:0.95,0.35) {$Z_c=1.83$};
+\end{axis}
+\end{tikzpicture}\par}
+\textbf{Efecto de $\alpha$:} $p=P(Z>1.83)=0.034$. Como $0.034>0.03$, no se rechaza; con $\alpha=0.05$ sí se rechazaría.
+
+\subsection{10.3 Regresión y correlación: puertos e intrusiones}
+En 8 servidores, $x$: puertos abiertos innecesarios; $y$: intentos de intrusión por semana. ¿Se relacionan?
+
+\textbf{Identificar:} pares $(x,y)$, predecir y medir relación $\Rightarrow$ sec.\ 6.
+
+{\footnotesize\centering\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}r|rrrrrrrr|r@{}}
+\toprule
+ & \multicolumn{8}{c|}{Servidores 1 a 8} & Suma \\
+\midrule
+$x$ & 2 & 3 & 5 & 6 & 8 & 9 & 11 & 12 & 56 \\
+$y$ & 5 & 6 & 10 & 12 & 16 & 17 & 23 & 24 & 113 \\
+$x^2$ & 4 & 9 & 25 & 36 & 64 & 81 & 121 & 144 & 484 \\
+$y^2$ & 25 & 36 & 100 & 144 & 256 & 289 & 529 & 576 & 1955 \\
+$xy$ & 10 & 18 & 50 & 72 & 128 & 153 & 253 & 288 & 972 \\
+\midrule
+$\hat y$ & 4.29 & 6.26 & 10.19 & 12.16 & 16.09 & 18.06 & 21.99 & 23.96 & 113 \\
+$y-\hat y$ & 0.71 & $-0.26$ & $-0.19$ & $-0.16$ & $-0.09$ & $-1.06$ & 1.01 & 0.04 & 0 \\
+\bottomrule
+\end{tabular}\par}
+
+{\centering
+\pgfplotsset{disp/.style={width=0.56\linewidth,height=4.1cm,axis lines=left,xmin=0,xmax=14,ymin=0,ymax=28,
+  xtick={2,4,...,12},ytick={5,10,...,25},tick label style={font=\scriptsize},title style={font=\footnotesize,yshift=-4pt},
+  xlabel={$x$: puertos},ylabel={$y$: intrusiones},label style={font=\scriptsize},ylabel style={at={(axis description cs:-0.19,0.5)},anchor=south},ymajorgrids,grid style={black!15}}}
+\begin{tikzpicture}[baseline]
+\begin{axis}[disp,title={Diagrama de dispersión}]
+\addplot[only marks,mark=*,mark size=1.3pt] coordinates{(2,5)(3,6)(5,10)(6,12)(8,16)(9,17)(11,23)(12,24)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[baseline]
+\begin{axis}[disp,title={Recta de regresión},ylabel={}]
+\addplot[only marks,mark=*,mark size=1.3pt] coordinates{(2,5)(3,6)(5,10)(6,12)(8,16)(9,17)(11,23)(12,24)};
+\addplot[domain=0:13.5,samples=2]{0.3533+1.9674*x};
+\node[font=\scriptsize,anchor=west] at (axis cs:0.2,24) {$\hat y=0.35+1.97x$};
+\end{axis}
+\end{tikzpicture}\par}
+
+\begin{enumerate}
+\item \textbf{Dispersión:} nube creciente y casi alineada: sirve un modelo lineal, con relación directa.
+\item \textbf{Sumas} (6.1): $SS_x=484-\frac{56^2}{8}=92$;\; $SS_y=1955-\frac{113^2}{8}=358.875$;\; $SS_{xy}=972-\frac{56(113)}{8}=181$.
+\item \textbf{Recta} (6.2): $b=\frac{181}{92}=1.9674$;\; $a=14.125-1.9674(7)=0.3533$;\; $\hat y=0.3533+1.9674x$. Cada puerto adicional trae en promedio $1.97$ intrusiones más por semana; con 0 puertos se esperarían $0.35$ (valor teórico).
+\item \textbf{Correlación} (6.4): $r=\frac{181}{\sqrt{92(358.875)}}=0.996$: positiva, muy fuerte.
+\item \textbf{Bondad} (6.5): $R^2=99.2\%$: los puertos explican el $99.2\%$ de la variabilidad de $y$. $SS_R=1.9674(181)=356.10$;\; $SS_E=358.875-356.10=2.78$.
+\item \textbf{Inferencia} (6.6): $S=\sqrt{\frac{2.78}{6}}=0.680$; $t_{0.025,6}=2.447$; IC $95\%$ de $\beta$: $1.967\pm2.447\frac{0.680}{\sqrt{92}}=\langle1.79,\,2.14\rangle$. No contiene 0: la relación es significativa.
+\end{enumerate}
+\textbf{Conclusión:} a más puertos innecesarios abiertos, más intrusiones; conviene cerrar los que no se usan.
+
+\section{Valores críticos}
+\textbf{Normal: área a la derecha $P(Z>z)$}, para el valor $p$. Fila: entero y primer decimal; columna: segundo. $P(Z>0.67)=.2514$.
+
+{\footnotesize\centering\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{@{}r|cccccccccc@{}}
+\toprule
+$z$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+\midrule
+0.0 & .5000 & .4960 & .4920 & .4880 & .4840 & .4801 & .4761 & .4721 & .4681 & .4641 \\
+0.1 & .4602 & .4562 & .4522 & .4483 & .4443 & .4404 & .4364 & .4325 & .4286 & .4247 \\
+0.2 & .4207 & .4168 & .4129 & .4090 & .4052 & .4013 & .3974 & .3936 & .3897 & .3859 \\
+0.3 & .3821 & .3783 & .3745 & .3707 & .3669 & .3632 & .3594 & .3557 & .3520 & .3483 \\
+0.4 & .3446 & .3409 & .3372 & .3336 & .3300 & .3264 & .3228 & .3192 & .3156 & .3121 \\
+0.5 & .3085 & .3050 & .3015 & .2981 & .2946 & .2912 & .2877 & .2843 & .2810 & .2776 \\
+0.6 & .2743 & .2709 & .2676 & .2643 & .2611 & .2578 & .2546 & .2514 & .2483 & .2451 \\
+0.7 & .2420 & .2389 & .2358 & .2327 & .2296 & .2266 & .2236 & .2206 & .2177 & .2148 \\
+0.8 & .2119 & .2090 & .2061 & .2033 & .2005 & .1977 & .1949 & .1922 & .1894 & .1867 \\
+0.9 & .1841 & .1814 & .1788 & .1762 & .1736 & .1711 & .1685 & .1660 & .1635 & .1611 \\
+1.0 & .1587 & .1562 & .1539 & .1515 & .1492 & .1469 & .1446 & .1423 & .1401 & .1379 \\
+1.1 & .1357 & .1335 & .1314 & .1292 & .1271 & .1251 & .1230 & .1210 & .1190 & .1170 \\
+1.2 & .1151 & .1131 & .1112 & .1093 & .1075 & .1056 & .1038 & .1020 & .1003 & .0985 \\
+1.3 & .0968 & .0951 & .0934 & .0918 & .0901 & .0885 & .0869 & .0853 & .0838 & .0823 \\
+1.4 & .0808 & .0793 & .0778 & .0764 & .0749 & .0735 & .0721 & .0708 & .0694 & .0681 \\
+1.5 & .0668 & .0655 & .0643 & .0630 & .0618 & .0606 & .0594 & .0582 & .0571 & .0559 \\
+1.6 & .0548 & .0537 & .0526 & .0516 & .0505 & .0495 & .0485 & .0475 & .0465 & .0455 \\
+1.7 & .0446 & .0436 & .0427 & .0418 & .0409 & .0401 & .0392 & .0384 & .0375 & .0367 \\
+1.8 & .0359 & .0351 & .0344 & .0336 & .0329 & .0322 & .0314 & .0307 & .0301 & .0294 \\
+1.9 & .0287 & .0281 & .0274 & .0268 & .0262 & .0256 & .0250 & .0244 & .0239 & .0233 \\
+2.0 & .0228 & .0222 & .0217 & .0212 & .0207 & .0202 & .0197 & .0192 & .0188 & .0183 \\
+2.1 & .0179 & .0174 & .0170 & .0166 & .0162 & .0158 & .0154 & .0150 & .0146 & .0143 \\
+2.2 & .0139 & .0136 & .0132 & .0129 & .0125 & .0122 & .0119 & .0116 & .0113 & .0110 \\
+2.3 & .0107 & .0104 & .0102 & .0099 & .0096 & .0094 & .0091 & .0089 & .0087 & .0084 \\
+2.4 & .0082 & .0080 & .0078 & .0075 & .0073 & .0071 & .0069 & .0068 & .0066 & .0064 \\
+2.5 & .0062 & .0060 & .0059 & .0057 & .0055 & .0054 & .0052 & .0051 & .0049 & .0048 \\
+2.6 & .0047 & .0045 & .0044 & .0043 & .0041 & .0040 & .0039 & .0038 & .0037 & .0036 \\
+2.7 & .0035 & .0034 & .0033 & .0032 & .0031 & .0030 & .0029 & .0028 & .0027 & .0026 \\
+2.8 & .0026 & .0025 & .0024 & .0023 & .0023 & .0022 & .0021 & .0021 & .0020 & .0019 \\
+2.9 & .0019 & .0018 & .0018 & .0017 & .0016 & .0016 & .0015 & .0015 & .0014 & .0014 \\
+3.0 & .0013 & .0013 & .0013 & .0012 & .0012 & .0011 & .0011 & .0011 & .0010 & .0010 \\
+\bottomrule
+\end{tabular}\par}
+
+{\centering\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+$\alpha$ & 0.20 & 0.10 & 0.05 & 0.03 & 0.025 & 0.02 & 0.01 \\
+Confianza $1-\alpha$ & 80\% & 90\% & 95\% & 97\% & 97.5\% & 98\% & 99\% \\
+\midrule
+$z_{\alpha/2}$ (bilateral) & 1.282 & 1.645 & 1.960 & 2.170 & 2.241 & 2.326 & 2.576 \\
+$z_{\alpha}$ (una cola) & 0.842 & 1.282 & 1.645 & 1.881 & 1.960 & 2.054 & 2.326 \\
+\bottomrule
+\end{tabular}\par}
+
+\textbf{Tabla $t$ y $\chi^2$} (área a la derecha). Para IC o prueba bilateral entrar con $\alpha/2$ (95\%: 0.025); una cola o pruebas $\chi^2$ de la sec.\ 9, con $\alpha$. Si $gl\ge30$, $t\approx z$.
+
+{\footnotesize\centering\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}r|cccc|ccccccc@{}}
+\toprule
+ & \multicolumn{4}{c|}{$t$} & \multicolumn{7}{c}{$\chi^2$} \\
+$gl$ & 0.05 & 0.025 & 0.01 & 0.005 & 0.995 & 0.975 & 0.95 & 0.05 & 0.025 & 0.01 & 0.005\\
+\midrule
+1 & 6.314 & 12.706 & 31.821 & 63.657 & 0.000 & 0.001 & 0.004 & 3.84 & 5.02 & 6.63 & 7.88 \\
+2 & 2.920 & 4.303 & 6.965 & 9.925 & 0.01 & 0.05 & 0.10 & 5.99 & 7.38 & 9.21 & 10.60 \\
+3 & 2.353 & 3.182 & 4.541 & 5.841 & 0.07 & 0.22 & 0.35 & 7.81 & 9.35 & 11.34 & 12.84 \\
+4 & 2.132 & 2.776 & 3.747 & 4.604 & 0.21 & 0.48 & 0.71 & 9.49 & 11.14 & 13.28 & 14.86 \\
+5 & 2.015 & 2.571 & 3.365 & 4.032 & 0.41 & 0.83 & 1.15 & 11.07 & 12.83 & 15.09 & 16.75 \\
+6 & 1.943 & 2.447 & 3.143 & 3.707 & 0.68 & 1.24 & 1.64 & 12.59 & 14.45 & 16.81 & 18.55 \\
+7 & 1.895 & 2.365 & 2.998 & 3.499 & 0.99 & 1.69 & 2.17 & 14.07 & 16.01 & 18.48 & 20.28 \\
+8 & 1.860 & 2.306 & 2.896 & 3.355 & 1.34 & 2.18 & 2.73 & 15.51 & 17.53 & 20.09 & 21.95 \\
+9 & 1.833 & 2.262 & 2.821 & 3.250 & 1.73 & 2.70 & 3.33 & 16.92 & 19.02 & 21.67 & 23.59 \\
+10 & 1.812 & 2.228 & 2.764 & 3.169 & 2.16 & 3.25 & 3.94 & 18.31 & 20.48 & 23.21 & 25.19 \\
+11 & 1.796 & 2.201 & 2.718 & 3.106 & 2.60 & 3.82 & 4.57 & 19.68 & 21.92 & 24.72 & 26.76 \\
+12 & 1.782 & 2.179 & 2.681 & 3.055 & 3.07 & 4.40 & 5.23 & 21.03 & 23.34 & 26.22 & 28.30 \\
+13 & 1.771 & 2.160 & 2.650 & 3.012 & 3.57 & 5.01 & 5.89 & 22.36 & 24.74 & 27.69 & 29.82 \\
+14 & 1.761 & 2.145 & 2.624 & 2.977 & 4.07 & 5.63 & 6.57 & 23.68 & 26.12 & 29.14 & 31.32 \\
+15 & 1.753 & 2.131 & 2.602 & 2.947 & 4.60 & 6.26 & 7.26 & 25.00 & 27.49 & 30.58 & 32.80 \\
+16 & 1.746 & 2.120 & 2.583 & 2.921 & 5.14 & 6.91 & 7.96 & 26.30 & 28.85 & 32.00 & 34.27 \\
+17 & 1.740 & 2.110 & 2.567 & 2.898 & 5.70 & 7.56 & 8.67 & 27.59 & 30.19 & 33.41 & 35.72 \\
+18 & 1.734 & 2.101 & 2.552 & 2.878 & 6.26 & 8.23 & 9.39 & 28.87 & 31.53 & 34.81 & 37.16 \\
+19 & 1.729 & 2.093 & 2.539 & 2.861 & 6.84 & 8.91 & 10.12 & 30.14 & 32.85 & 36.19 & 38.58 \\
+20 & 1.725 & 2.086 & 2.528 & 2.845 & 7.43 & 9.59 & 10.85 & 31.41 & 34.17 & 37.57 & 40.00 \\
+21 & 1.721 & 2.080 & 2.518 & 2.831 & 8.03 & 10.28 & 11.59 & 32.67 & 35.48 & 38.93 & 41.40 \\
+22 & 1.717 & 2.074 & 2.508 & 2.819 & 8.64 & 10.98 & 12.34 & 33.92 & 36.78 & 40.29 & 42.80 \\
+23 & 1.714 & 2.069 & 2.500 & 2.807 & 9.26 & 11.69 & 13.09 & 35.17 & 38.08 & 41.64 & 44.18 \\
+24 & 1.711 & 2.064 & 2.492 & 2.797 & 9.89 & 12.40 & 13.85 & 36.42 & 39.36 & 42.98 & 45.56 \\
+25 & 1.708 & 2.060 & 2.485 & 2.787 & 10.52 & 13.12 & 14.61 & 37.65 & 40.65 & 44.31 & 46.93 \\
+26 & 1.706 & 2.056 & 2.479 & 2.779 & 11.16 & 13.84 & 15.38 & 38.89 & 41.92 & 45.64 & 48.29 \\
+27 & 1.703 & 2.052 & 2.473 & 2.771 & 11.81 & 14.57 & 16.15 & 40.11 & 43.19 & 46.96 & 49.64 \\
+28 & 1.701 & 2.048 & 2.467 & 2.763 & 12.46 & 15.31 & 16.93 & 41.34 & 44.46 & 48.28 & 50.99 \\
+29 & 1.699 & 2.045 & 2.462 & 2.756 & 13.12 & 16.05 & 17.71 & 42.56 & 45.72 & 49.59 & 52.34 \\
+\bottomrule
+\end{tabular}\par}
+
+\vspace{3pt}
+{\footnotesize\centering\setlength{\tabcolsep}{3.6pt}\renewcommand{\arraystretch}{0.92}
+$F_{\alpha/2}(v_1,v_2)$, con $v_1$ en columna y $v_2$ en fila\\[2pt]
+\begin{tabular}{@{}r|cccccccccc@{}}
+\toprule
+ & \multicolumn{10}{c}{Confianza 90\% ($\alpha/2=0.05$)}\\
+$v_2\backslash v_1$ & 5 & 7 & 9 & 10 & 11 & 14 & 15 & 20 & 24 & 29 \\
+\midrule
+5 & 5.05 & 4.88 & 4.77 & 4.74 & 4.70 & 4.64 & 4.62 & 4.56 & 4.53 & 4.50 \\
+9 & 3.48 & 3.29 & 3.18 & 3.14 & 3.10 & 3.03 & 3.01 & 2.94 & 2.90 & 2.87 \\
+10 & 3.33 & 3.14 & 3.02 & 2.98 & 2.94 & 2.86 & 2.85 & 2.77 & 2.74 & 2.70 \\
+15 & 2.90 & 2.71 & 2.59 & 2.54 & 2.51 & 2.42 & 2.40 & 2.33 & 2.29 & 2.25 \\
+20 & 2.71 & 2.51 & 2.39 & 2.35 & 2.31 & 2.22 & 2.20 & 2.12 & 2.08 & 2.05 \\
+24 & 2.62 & 2.42 & 2.30 & 2.25 & 2.22 & 2.13 & 2.11 & 2.03 & 1.98 & 1.95 \\
+29 & 2.55 & 2.35 & 2.22 & 2.18 & 2.14 & 2.05 & 2.03 & 1.94 & 1.90 & 1.86 \\
+\bottomrule
+\end{tabular}\par\vspace{3pt}
+\begin{tabular}{@{}r|cccccccccc@{}}
+\toprule
+ & \multicolumn{10}{c}{Confianza 95\% ($\alpha/2=0.025$)}\\
+$v_2\backslash v_1$ & 5 & 7 & 9 & 10 & 11 & 14 & 15 & 20 & 24 & 29 \\
+\midrule
+5 & 7.15 & 6.85 & 6.68 & 6.62 & 6.57 & 6.46 & 6.43 & 6.33 & 6.28 & 6.23 \\
+9 & 4.48 & 4.20 & 4.03 & 3.96 & 3.91 & 3.80 & 3.77 & 3.67 & 3.61 & 3.57 \\
+10 & 4.24 & 3.95 & 3.78 & 3.72 & 3.66 & 3.55 & 3.52 & 3.42 & 3.37 & 3.32 \\
+15 & 3.58 & 3.29 & 3.12 & 3.06 & 3.01 & 2.89 & 2.86 & 2.76 & 2.70 & 2.65 \\
+20 & 3.29 & 3.01 & 2.84 & 2.77 & 2.72 & 2.60 & 2.57 & 2.46 & 2.41 & 2.36 \\
+24 & 3.15 & 2.87 & 2.70 & 2.64 & 2.59 & 2.47 & 2.44 & 2.33 & 2.27 & 2.22 \\
+29 & 3.04 & 2.76 & 2.59 & 2.53 & 2.48 & 2.36 & 2.32 & 2.21 & 2.15 & 2.10 \\
+\bottomrule
+\end{tabular}\par\vspace{3pt}
+}
+
+{\footnotesize\centering\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{0.95}
+Wilcoxon $W$, $\alpha=0.05$\\[2pt]
+\begin{tabular}{@{}l|cccccccccccccccc@{}}
+\toprule
+$n$ & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15 & 16 & 17 & 18 & 19 & 20 \\
+\midrule
+Bilateral & -- & 0 & 2 & 3 & 5 & 8 & 10 & 13 & 17 & 21 & 25 & 29 & 34 & 40 & 46 & 52 \\
+Una cola & 0 & 2 & 3 & 5 & 8 & 10 & 13 & 17 & 21 & 25 & 30 & 35 & 41 & 47 & 53 & 60 \\
+\bottomrule
+\end{tabular}\par\vspace{3pt}
+Mann-Whitney $U$, $\alpha=0.05$ (--: no se puede rechazar)\\[2pt]
+\begin{tabular}{@{}r|cccccccc|cccccccc@{}}
+\toprule
+ & \multicolumn{8}{c|}{Bilateral} & \multicolumn{8}{c}{Una cola}\\
+$n_1\backslash n_2$ & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+\midrule
+3 & -- & -- & 0 & 1 & 1 & 2 & 2 & 3 & 0 & 0 & 1 & 2 & 2 & 3 & 4 & 4 \\
+4 & -- & 0 & 1 & 2 & 3 & 4 & 4 & 5 & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+5 & 0 & 1 & 2 & 3 & 5 & 6 & 7 & 8 & 1 & 2 & 4 & 5 & 6 & 8 & 9 & 11 \\
+6 & 1 & 2 & 3 & 5 & 6 & 8 & 10 & 11 & 2 & 3 & 5 & 7 & 8 & 10 & 12 & 14 \\
+7 & 1 & 3 & 5 & 6 & 8 & 10 & 12 & 14 & 2 & 4 & 6 & 8 & 11 & 13 & 15 & 17 \\
+8 & 2 & 4 & 6 & 8 & 10 & 13 & 15 & 17 & 3 & 5 & 8 & 10 & 13 & 15 & 18 & 20 \\
+9 & 2 & 4 & 7 & 10 & 12 & 15 & 17 & 20 & 4 & 6 & 9 & 12 & 15 & 18 & 21 & 24 \\
+10 & 3 & 5 & 8 & 11 & 14 & 17 & 20 & 23 & 4 & 7 & 11 & 14 & 17 & 20 & 24 & 27 \\
+\bottomrule
+\end{tabular}\par}
+
+\section{Ejercicios tipo examen}
+\textit{Intentar resolverlos antes de ver la sección 13.}
+
+\textbf{Ejercicio 1. Baterías.} Un fabricante asegura que sus baterías duran en promedio 10 h; se sabe que $\sigma=1$ h. Un cliente prueba 25 baterías de cada lote y devuelve el lote si el promedio de ellas es menor que 9.6 h. (a) ¿Qué porcentaje de los lotes que sí cumplen devolverá por error? (b) ¿Y qué porcentaje de los lotes malos, que en realidad promedian 9.5 h, se quedará sin notarlo? (c) Si las baterías fueran para marcapasos, ¿convendría subir el límite de 9.6 a 9.8 h? ¿Qué se gana y qué se pierde? (d) ¿Hay forma de mejorar ambas cosas a la vez?\\
+Datos: $P(Z<-2)=0.023$, $P(Z<-1)=0.159$, $P(Z>0.5)=0.309$, $P(Z>1.5)=0.067$.
+
+\textbf{Ejercicio 2. Tres formas de promediar.} Tres sensores idénticos miden la misma temperatura $\mu$; sus errores son independientes, promedian cero y tienen varianza $\sigma^2$. Con las lecturas $X_1,X_2,X_3$, Ana calcula $\frac{X_1+X_2+X_3}{3}$, Beto $\frac{X_1+2X_2+X_3}{4}$ y Carla $\frac{X_1+X_2+X_3}{2}$. (a) ¿A quién le harías caso y por qué? (b) Carla se defiende: ``mi regla es sumar y dividir entre $n-1$; con un millón de sensores será tan buena como la de Ana''. ¿Tiene razón?
+
+\textbf{Ejercicio 3. Servidor saturado.} Se midió el tiempo de respuesta según los usuarios conectados:
+
+{\centering\begin{tabular}{@{}l|cccccc@{}}
+Usuarios (cientos) & 1 & 2 & 3 & 4 & 5 & 6 \\ \midrule
+Respuesta (ms) & 14 & 15 & 19 & 20 & 24 & 28
+\end{tabular}\par}
+(a) La gerencia no quiere pasar de 25 ms en promedio: ¿cuántos usuarios se pueden admitir? (b) El proveedor jura que ``cada 100 usuarios suman solo 2 ms''. ¿Lo desmienten los datos, con $95\%$ de confianza? (c) Un colega usa tu resultado para anunciar la respuesta con 3000 usuarios. ¿Qué le dirías?
+
+\textbf{Ejercicio 4. ¿Vale la pena pagar más?} Los cables B cuestan más que los A, y solo conviene comprarlos si duran en promedio \emph{más de 10 h} adicionales. Se ensayaron 36 cables A (media 120 h, desviación 12 h) y 49 cables B (media 136 h, desviación 14 h). El director acepta como mucho 1 posibilidad en 100 de pagar de más inútilmente. Un asesor dice: ``la muestra da 16 h de diferencia; 16 es más que 10, así que compremos''. ¿Qué recomiendas?
+
+\textbf{Ejercicio 5. Optimización de código.} Se ejecutó el código viejo en 10 computadoras (media 52 s, desviación 3 s) y el nuevo en otras 8 equivalentes (media 46 s, desviación 2 s). Los tiempos son casi normales y la variabilidad de ambas versiones puede considerarse la misma. Migrar solo se justifica si se ahorran más de 2 s en promedio. Un analista objeta: ``hubo ejecuciones nuevas más lentas que algunas viejas, así que no hay mejora real''. (a) Con $95\%$ de confianza, ¿se migra? (b) ¿Y si la exigencia fuera de 4 s?
+
+\textbf{Ejercicio 6. Encuesta con presupuesto.} Una empresa quiere saber qué porcentaje de sus clientes pagaría por una versión premium, con un intervalo del $95\%$ cuyo ancho \emph{total} no pase de 8 puntos. En una prueba inicial ya se preguntó al azar a 50 clientes y 10 dijeron que sí. Cada encuesta cuesta S/\,4 y quedan S/\,1500. ¿Alcanza el dinero? ¿Alcanzaría si no se hubiera hecho la prueba inicial?
+
+\textbf{Ejercicio 7. Uso del procesador.} La fracción de CPU que usa un servidor, $0<x<1$, sigue $f(x)=(\theta+1)x^{\theta}$. En 5 momentos al azar se midió 0.60, 0.75, 0.80, 0.90 y 0.95. Un técnico elige el $\theta$ que hace más creíbles estos datos; otro, el que hace que el promedio teórico coincida con el observado. (a) ¿Llegan al mismo $\theta$? (b) Hay que comprar otro servidor si el uso supera 0.90 más del $30\%$ del tiempo. ¿Cambia la decisión según a quién se escuche?
+
+\textbf{Ejercicio 8. Nueva interfaz.} Seis personas hicieron una tarea con la interfaz vieja y \emph{otras} seis con la nueva (segundos). Vieja: 31, 34, 38, 40, 45, 180 (esta última se distrajo con una llamada). Nueva: 20, 22, 25, 27, 29, 33. Alguien comparó los promedios con una prueba $t$, obtuvo $T=1.48$ y concluyó que no hay evidencia de mejora. ¿Estás de acuerdo? Usa $\alpha=0.05$.
+
+\section{Resolución razonada}
+\subsection{Ejercicio 1 (sec.\ 7: tipos de errores)}
+\textbf{Qué se pide en el fondo:} hay dos formas de equivocarse. Devolver un lote bueno es rechazar $H_0\!:\mu=10$ siendo cierta (tipo I, $\alpha$). Quedarse con uno malo es no rechazarla siendo falsa (tipo II, $\beta$).
+
+\textbf{Idea clave:} lo que se compara con 9.6 es un \emph{promedio} de 25, no una batería. Los promedios varían menos: $\sigma/\sqrt n=1/5=0.2$ h. La pregunta siempre es ``¿a cuántos pasos de 0.2 está el 9.6 del centro verdadero?''.
+
+\textbf{(a)} Lote bueno, centro en 10: $Z=\frac{9.6-10}{0.2}=-2$. $\alpha=P(Z<-2)=0.023$: devuelve por error el $2.3\%$.
+
+\textbf{(b)} Lote malo, el centro ahora es 9.5: $Z=\frac{9.6-9.5}{0.2}=0.5$. No lo nota si el promedio sale \emph{por encima} de 9.6: $\beta=P(Z>0.5)=0.309$. Casi 1 de cada 3 lotes malos pasa.
+
+\textbf{(c)} Con 9.8: $\alpha=P(Z<-1)=0.159$ y $\beta=P(Z>1.5)=0.067$. Es como un detector de humo más sensible: más falsas alarmas, pero menos incendios sin avisar. En un marcapasos, dejar pasar un lote malo cuesta vidas y devolver uno bueno solo cuesta dinero: \textbf{sí conviene}.
+
+\textbf{(d)} Sí, \textbf{probar más baterías}. Mover el límite solo cambia un error por otro. Con $n=100$ el paso baja a 0.1, las dos campanas se angostan y casi no se solapan: con límite 9.75 ambos errores quedan en $P(Z>2.5)=0.6\%$.
+
+\subsection{Ejercicio 2 (sec.\ 2: propiedades de un estimador)}
+\textbf{Idea:} un estimador es como alguien que lanza dardos. \emph{Insesgado}: los tiros se centran en el blanco. \emph{Eficiente}: además caen más juntos. Primero se revisa el centro y después la dispersión.
+
+\textbf{(a) Centro:} Ana $\frac{3\mu}{3}=\mu$; Beto $\frac{\mu+2\mu+\mu}{4}=\mu$; Carla $\frac{3\mu}{2}=1.5\mu$. Carla se descarta: si hay $20^\circ$, en promedio dirá $30^\circ$.\\
+\textbf{Dispersión} (al sacar una constante de la varianza, sale al cuadrado): Ana $\frac{3\sigma^2}{9}=0.333\sigma^2$; Beto $\frac{(1+4+1)\sigma^2}{16}=0.375\sigma^2$. \textbf{Gana Ana.} Beto confía el doble en un sensor que no es mejor que los otros, así que los errores de ese sensor pesan de más.
+
+\textbf{(b) Sí, tiene razón.} Su media es $\frac{n}{n-1}\mu$ y su varianza $\frac{n\sigma^2}{(n-1)^2}$. Con $n$ enorme, $\frac{n}{n-1}\to1$ y la varianza $\to0$: apunta al blanco y ya casi no varía. Es \emph{sesgado pero consistente}. El sesgo importa con pocos datos, que es el caso de (a).
+
+\subsection{Ejercicio 3 (sec.\ 6: regresión e inferencia)}
+\textbf{Por qué regresión:} los datos vienen en pares y se quiere usar una variable (usuarios) para anticipar la otra (respuesta).
+
+\textbf{Sumas:} $n=6$, $\sum x=21$, $\sum y=120$, $\sum x^2=91$, $\sum y^2=2542$, $\sum xy=469$. $SS_x=91-\frac{21^2}{6}=17.5$;\; $SS_y=142$;\; $SS_{xy}=469-\frac{21(120)}{6}=49$.\\
+$b=\frac{49}{17.5}=2.8$,\; $a=20-2.8(3.5)=10.2$:\; $\hat y=10.2+2.8x$. El servidor vacío ya tarda unos 10.2 ms y cada 100 usuarios añaden 2.8.
+
+\textbf{¿Es confiable la recta?} $r=\frac{49}{\sqrt{17.5(142)}}=0.983$, $R^2=96.6\%$: sí.
+
+\textbf{(a)} Se conoce $y$ y se busca $x$: $25=10.2+2.8x\Rightarrow x=5.29$. Hasta unos \textbf{528 usuarios}.
+
+\textbf{(b)} Que $2.8\ne2$ no basta: con otros 6 datos la pendiente saldría algo distinta. Hay que ver si el 2 cabe dentro de esa incertidumbre, o sea, hacer el \emph{IC de la pendiente}. $SS_E=142-2.8(49)=4.8$; $S=\sqrt{4.8/4}=1.095$ ($gl=n-2$, porque ya se gastaron dos datos en estimar $a$ y $b$). $2.8\pm2.776\frac{1.095}{\sqrt{17.5}}=\langle2.07,\,3.53\rangle$. El 2 queda fuera: \textbf{sí, lo desmienten}, aunque por poco.
+
+\textbf{(c)} Que no lo haga. Solo hay datos de 100 a 600 usuarios. Con 3000 el servidor podría colapsar y dejar de seguir una recta; es como predecir la estatura a los 40 años con lo que crece un niño de 5.
+
+\subsection{Ejercicio 4 (sec.\ 8: prueba para dos medias)}
+\textbf{Error del asesor:} 16 h es lo que dio \emph{esta} muestra; con otros cables saldría 13 o 19. La pregunta es si la verdadera diferencia supera 10.
+
+\textbf{Por qué esta prueba:} hay que decidir con un riesgo fijado (1 en 100, $\alpha=0.01$), se comparan dos promedios de grupos independientes y ambos $n\ge30$: se usa $z$ (caso a). ``Más de'' indica cola derecha.
+
+\textbf{La trampa:} no se pregunta si B dura más, sino si dura \emph{10 h} más. Por eso $d_0=10$, no 0: $H_0\!:\mu_B-\mu_A=10$;\; $H_1\!:\mu_B-\mu_A>10$.
+
+\textbf{Cálculo:} $EE=\sqrt{\frac{12^2}{36}+\frac{14^2}{49}}=\sqrt{4+4}=2.83$ h: lo que suele variar la diferencia por azar. $Z=\frac{16-10}{2.83}=2.12$. Es decir, estamos 2.12 ``variaciones típicas'' por encima de 10. Para un riesgo de $1\%$ se exigen $z_{0.01}=2.326$.
+
+\textbf{Decisión:} $2.12<2.326$: no se rechaza $H_0$. \textbf{No comprar todavía.} B dura más que A sin duda (con $d_0=0$, $Z=5.7$), pero falta evidencia de que sean más de 10 h. Con un director menos exigente ($\alpha=0.05$, $z=1.645$) sí se compraría: los datos son los mismos, cambia el riesgo aceptado.
+
+\subsection{Ejercicio 5 (sec.\ 4: IC para diferencia de medias)}
+\textbf{Error del analista:} confunde casos sueltos con promedios. Que alguna mujer sea más alta que algún hombre no impide que, \emph{en promedio}, los hombres sean más altos. Lo que decide la migración es el ahorro promedio.
+
+\textbf{Por qué un intervalo:} no basta saber si hay mejora; hay que saber \emph{cuánto} se ahorra como mínimo y como máximo, para compararlo con 2 y con 4 s.
+
+\textbf{Por qué $t$ con varianza común:} los grupos son chicos y no se conoce $\sigma$, solo $S$. Como ambas versiones varían igual, se juntan las dos muestras para estimar esa variación con más datos; pesa más la que tiene más ejecuciones (caso b).
+\[
+S_c^2=\frac{9(3^2)+7(2^2)}{16}=6.81,\qquad EE=\sqrt{\frac{6.81}{10}+\frac{6.81}{8}}=1.24
+\]
+$gl=10+8-2=16$, $t_{0.025,16}=2.120$: $(52-46)\pm2.120(1.24)=6\pm2.6=\langle3.4,\,8.6\rangle$ s.
+
+\textbf{(a)} Aun en el caso pesimista se ahorran 3.4 s, más de 2: \textbf{se migra}.
+
+\textbf{(b)} El 4 queda \emph{dentro} del intervalo: el ahorro real podría ser 3.5 o podría ser 8. \textbf{No se puede asegurar}, aunque la muestra diera 6; convendría medir más ejecuciones para angostar el intervalo.
+
+\subsection{Ejercicio 6 (sec.\ 5: tamaño de muestra)}
+\textbf{Qué se pide:} ``¿alcanza el dinero?'' es en realidad ``¿cuántas encuestas hacen falta?''. Se estima un porcentaje, así que se usa la fórmula de $n$ para proporción.
+
+\textbf{Primera trampa:} el ancho total es 8 puntos, pero $e$ es lo que se suma \emph{a cada lado}: $e=0.04$.
+
+\textbf{Por qué importa la prueba inicial:} cuanto más parecidas son las respuestas, menos gente hay que preguntar. Lo peor es un $50$--$50$; la prueba dice que son cerca de $20$--$80$ ($\ph=10/50$), más fácil de estimar.
+\[
+n=\frac{1.96^2(0.2)(0.8)}{0.04^2}=384.16\to385
+\]
+\textbf{Segunda trampa:} $385\times4=$ S/\,1540 parece no alcanzar. Pero las 50 iniciales también fueron al azar y \emph{ya están pagadas}: faltan 335, que cuestan S/\,1340. \textbf{Sí alcanza.}
+
+\textbf{Sin prueba inicial} se usa $\ph=0.5$ por prudencia: $n=\frac{1.96^2(0.25)}{0.04^2}=600.25\to601$, S/\,2404. \textbf{No alcanzaría.}
+
+\subsection{Ejercicio 7 (sec.\ 3: máxima verosimilitud y momentos)}
+\textbf{Traducir:} ``el $\theta$ que hace más creíbles los datos'' es máxima verosimilitud; ``igualar promedio teórico y observado'' es momentos. No hay que adivinar: cada frase describe un método.
+
+\textbf{Técnico 1 (EMV).} La credibilidad de las 5 lecturas juntas es el producto de sus densidades: $V=(\theta+1)^n\prod x_i^{\theta}$. Se toma $\ln$ porque convierte el producto en suma, más fácil de derivar, sin mover el máximo:
+\[
+L=n\ln(\theta+1)+\theta\sum\ln x_i,\qquad L'=\frac{n}{\theta+1}+\sum\ln x_i=0
+\]
+$\hat\theta=-1-\dfrac{n}{\sum\ln x_i}=-1-\dfrac{5}{-1.178}=3.24$
+
+\textbf{Técnico 2 (momentos).} $E(X)=\int_0^1x(\theta+1)x^\theta dx=\frac{\theta+1}{\theta+2}$. Con $\xb=0.80$: $\theta+1=0.8(\theta+2)\Rightarrow\hat\theta=\frac{2\xb-1}{1-\xb}=3$.
+
+\textbf{(a) No coinciden} (3.24 y 3), y ninguno se equivocó: usan criterios distintos. Momentos solo mira el promedio; EMV usa cada dato.
+
+\textbf{(b)} Una probabilidad es el área bajo $f$: $P(X>0.9)=\int_{0.9}^1(\theta+1)x^\theta dx=1-0.9^{\theta+1}$. Con 3.24: $0.36$; con 3: $0.34$. Ambos superan 0.30: \textbf{se compra, a quien sea que se escuche.}
+
+\subsection{Ejercicio 8 (sec.\ 9: prueba no paramétrica)}
+\textbf{Sospecha:} casi todos los de la interfaz vieja tardaron más que los de la nueva. Que una prueba no lo vea indica que algo la estropea: el 180. Infla el promedio de la vieja (61.3), pero infla todavía más su desviación (58.3), y como $T$ divide entre esa variación, sale pequeño. Además, con $n=6$ y un atípico así, no es razonable suponer normalidad, que la prueba $t$ exige.
+
+\textbf{Por qué Mann-Whitney:} son dos grupos \emph{distintos} de personas (no pares, por eso no Wilcoxon). Trabaja con el \emph{puesto}, como en una carrera: llegar último en 46 s o en 180 s es igual, llegar último. Así el atípico pierde su poder.
+
+\textbf{Hipótesis:} $H_0$: iguales;\; $H_1$: con la vieja se tarda más (una cola).
+
+\textbf{Puestos} (vieja en negrita): 20, 22, 25, 27, 29, \textbf{31}, 33, \textbf{34}, \textbf{38}, \textbf{40}, \textbf{45}, \textbf{180}. La vieja ocupa los puestos 6, 8, 9, 10, 11 y 12: $R_1=56$.\\
+$U_1=6(6)+\frac{6(7)}{2}-56=1$,\; $U_2=36-1=35$,\; $U=1$.
+
+\textbf{Intuición de $U$:} de los 36 duelos ``uno de la vieja contra uno de la nueva'', la vieja solo fue más rápida en 1 (31 contra 33). Si fueran iguales, se esperarían unos 18.
+
+\textbf{Decisión:} $U=1\le7$ (tabla, una cola, $6\times6$) y la diferencia va en el sentido de $H_1$: se rechaza $H_0$. \textbf{No estoy de acuerdo: la interfaz nueva sí es más rápida.} La prueba $t$ no era la herramienta adecuada.
+
+\end{multicols}
+\end{document}
