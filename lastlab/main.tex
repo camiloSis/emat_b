@@ -1,0 +1,409 @@
+\documentclass[10pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{circuits.logic.US}
+
+\usepackage{booktabs}   
+\usepackage{ragged2e}
+\usepackage[table]{xcolor} 
+\usepackage{tabularx}  
+\usepackage{longtable} 
+\usepackage{caption}    
+\usepackage{float}
+\usepackage{makecell}
+
+\usepackage{booktabs}
+\usepackage{listings}
+
+\lstdefinestyle{rstyle}{
+  language=R,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  breaklines=true,
+  frame=single,
+  columns=flexible,
+  keepspaces=true,
+  showstringspaces=false
+}
+
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstdefinestyle{estiloR}{
+    language=R,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray}\itshape,
+    stringstyle=\color{teal},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    breaklines=true,
+    showstringspaces=false,
+    columns=fullflexible,
+    keepspaces=true,
+    literate=
+        {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+        {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+        {ñ}{{\~n}}1 {Ñ}{{\~N}}1
+}
+\lstset{style=estiloR}
+
+\usepackage{enumitem}
+\newlist{glosario}{description}{1}
+\setlist[glosario]{
+    font=\normalfont\bfseries,
+    leftmargin=0pt,
+    labelsep=0.5em,
+    itemsep=0.5em
+}
+
+% --- Código R con minted (compilar con -shell-escape) ---
+\usepackage{minted}
+\setminted[r]{
+    frame=lines,
+    framesep=2mm,
+    fontsize=\small,
+    linenos,
+    breaklines,
+    bgcolor=gray!8
+}
+
+% Inserta la imagen si existe; si no, muestra un recuadro de espacio reservado
+\newcommand{\imagenR}[3][0.85\textwidth]{%
+    \begin{figure}[H]
+        \centering
+        \IfFileExists{#2}{%
+            \includegraphics[width=#1]{#2}%
+        }{%
+            \fbox{\parbox[c][6cm][c]{0.8\textwidth}{\centering\textcolor{red}{\textbf{[Colocar imagen: \texttt{\detokenize{#2}}]}}}}%
+        }
+        \caption{#3}
+    \end{figure}
+}
+
+\newcommand{\relleno}[1][\textbf{[COMPLETAR AQUÍ]}]{\textcolor{red}{#1}}
+\usepackage{colortbl}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black]{hyperref}
+
+\definecolor{tablebackground}{rgb}{0.8, 0, 0}
+\newcolumntype{x}[1]{>{\centering\arraybackslash\hspace{0pt}}p{#1}}
+\newcolumntype{M}[1]{>{\centering\arraybackslash}m{#1}}
+\newcolumntype{N}{@{}m{0pt}@{}}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+
+\newcommand{\itemEmail}{ccapatinta@unsa.edu.pe}
+\newcommand{\itemStudent}{Camilo B.A. Capatinta Almanza}
+\newcommand{\itemCourse}{Lab. Estadística matemática, probabilidades y métodos empíricos}
+\newcommand{\itemCourseCode}{2502223}
+\newcommand{\itemSemester}{IV}
+\newcommand{\itemUniversity}{Universidad Nacional de San Agustín de Arequipa}
+\newcommand{\itemFaculty}{Facultad de Ingeniería de Producción y Servicios}
+\newcommand{\itemDepartment}{Departamento Académico de Ingeniería de Sistemas e Informática}
+\newcommand{\itemSchool}{Escuela Profesional de Ingeniería de Sistemas}
+\newcommand{\itemAcademic}{2026 - B}
+\newcommand{\itemInput}{11/12/2026}
+\newcommand{\itemOutput}{13/12/2026}
+\newcommand{\itemPracticeNumber}{04}
+\newcommand{\itemTheme}{Regresión lineal simple y transformaciones logarítmicas}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{40.51407pt}
+\renewcommand{\headrulewidth}{1pt}
+\renewcommand{\footrulewidth}{1pt}
+
+\fancyhead[L]{\raisebox{-0.2\height}{\includegraphics[width=3cm]{img/logo_episunsa.png}}}
+\fancyhead[C]{\fontsize{7}{7}\selectfont    \itemUniversity \\ \itemFaculty \\ \itemDepartment \\ \itemSchool \\ \textbf{\itemCourse}}
+\fancyhead[R]{\raisebox{-0.2\height}{\includegraphics[width=1.2cm]{img/logo_abet.png}}}
+
+\fancyfoot[L]{Capatinta Camilo}
+\fancyfoot[C]{\itemCourse}
+\fancyfoot[R]{Página \thepage}
+
+\begin{document}
+
+	\vspace*{10px}
+	
+	\begin{center}
+		\parbox{0.8\textwidth}{\centering\fontsize{17}{20}\selectfont\textbf{Informe de laboratorio \itemPracticeNumber}}
+	\end{center}
+	\begin{center}
+		\parbox{0.8\textwidth}{\centering\textbf{\Large Tema: \itemTheme}}
+	\end{center}
+
+\begin{flushright}
+    \begin{tabular}{|M{2.5cm}|N|}
+        \hline 
+        \rowcolor{tablebackground}
+        \color{white} \textbf{Nota}  \\
+        \hline 
+             \\[30pt]
+        \hline          
+    \end{tabular}
+\end{flushright}    
+
+\begin{table}[h!]
+    \begin{tabular}{|x{4.7cm}|x{4.8cm}|x{4.8cm}|}        
+        \hline 
+        \rowcolor{tablebackground}
+        \color{white} \textbf{Estudiante} & \color{white}\textbf{Escuela}  & \color{white}\textbf{Asignatura}   \\
+        \hline 
+        {\itemStudent \par \itemEmail} & \itemSchool & {\itemCourse \par Semestre: \itemSemester \par Código: \itemCourseCode}     \\
+        \hline          
+    \end{tabular}
+\end{table}     
+
+\begin{table}[H]
+    \begin{tabular}{|x{4.7cm}|x{4.8cm}|x{4.8cm}|}
+        \hline 
+        \rowcolor{tablebackground}
+        \color{white}\textbf{Laboratorio} & \color{white}\textbf{Tema}  & \color{white}\textbf{Duración}   \\
+        \hline 
+        \itemPracticeNumber & \itemTheme & 02 horas   \\
+        \hline 
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \begin{tabular}{|x{4.7cm}|x{4.8cm}|x{4.8cm}|}
+        \hline 
+        \rowcolor{tablebackground}
+        \color{white}\textbf{Semestre académico} & \color{white}\textbf{Fecha de inicio}  & \color{white}\textbf{Fecha de entrega}   \\
+        \hline 
+        \itemAcademic & \itemInput &  \itemOutput  \\
+        \hline 
+    \end{tabular}
+\end{table}
+
+\newpage
+\tableofcontents
+\thispagestyle{plain}
+\clearpage
+
+\section{Ejercicios de regresión lineal simple con transformaciones}
+
+En esta práctica se estudia cómo una transformación logarítmica puede convertir una relación no lineal entre dos variables en una relación aproximadamente lineal, de modo que pueda ajustarse un modelo de regresión lineal simple
+\[
+    Y = \beta_0 + \beta_1 X + \varepsilon ,
+\]
+cuyos coeficientes se estiman por mínimos cuadrados:
+\[
+    \hat{\beta}_1 = \frac{\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})}{\sum_{i=1}^{n}(x_i-\bar{x})^2},
+    \qquad
+    \hat{\beta}_0 = \bar{y} - \hat{\beta}_1\,\bar{x}.
+\]
+
+%==========================================================================
+\subsection{Ejercicio 4. Ingreso per cápita y mortalidad infantil (datos \texttt{Leinhardt})}
+
+El conjunto de datos \texttt{Leinhardt} del paquete \texttt{car} de R (incluido en su dependencia \texttt{carData}) contiene, para 105 países, el ingreso per cápita (\texttt{income}, en dólares) y la tasa de mortalidad infantil (\texttt{infant}, muertes por cada 1000 nacidos vivos). Se define $x$ como el ingreso y $y$ como la mortalidad infantil.
+
+\begin{minted}{r}
+# Instalación (solo la primera vez) y carga del paquete con los datos.
+# Leinhardt pertenece a carData (dependencia de car); instalarlo solo es
+# mucho más rápido. Con library(car) también queda disponible.
+install.packages("carData")
+library(carData)
+
+# Variables: ingreso per cápita (x) y mortalidad infantil (y)
+x = Leinhardt$income
+y = Leinhardt$infant
+
+# Exploración rápida de los datos
+head(Leinhardt)
+sum(is.na(y))   # número de países sin dato de mortalidad
+\end{minted}
+
+Cuatro países no tienen registro de mortalidad infantil, por lo que los gráficos y el ajuste usan los $n = 101$ casos completos.
+
+%--------------------------------------------------------------------------
+\subsubsection{Inciso (a): Diagramas de dispersión en escala original y logarítmica}
+
+\begin{minted}{r}
+par(mfrow = c(1, 2))   # dos gráficos lado a lado
+
+# Diagrama de dispersión (x, y)
+plot(x, y, pch = 19, col = "steelblue",
+     xlab = "Ingreso per cápita (x)",
+     ylab = "Mortalidad infantil (y)",
+     main = "(x, y)")
+
+# Diagrama de dispersión (log(x), log(y))
+plot(log(x), log(y), pch = 19, col = "darkred",
+     xlab = "log(ingreso)",
+     ylab = "log(mortalidad infantil)",
+     main = "(log(x), log(y))")
+
+par(mfrow = c(1, 1))
+
+# Correlación lineal en cada escala (omitiendo casos faltantes)
+cor(x, y, use = "complete.obs")
+cor(log(x), log(y), use = "complete.obs")
+\end{minted}
+
+\imagenR{img/ej4_dispersion.png}{Diagramas de dispersión $(x,y)$ y $(\log x, \log y)$ para los datos \texttt{Leinhardt}.}
+
+\textbf{Análisis.} En el diagrama $(x,y)$ los puntos forman una curva decreciente y convexa: la mortalidad cae rápidamente para ingresos bajos y casi se estabiliza para ingresos altos, con una dispersión mucho mayor cerca del origen ($r = -0.331$). En cambio, en el diagrama $(\log x, \log y)$ los puntos se distribuyen alrededor de una recta con pendiente negativa y una dispersión más homogénea ($r = -0.709$), por lo que es este último el que sugiere una relación lineal. En ambos gráficos destacan Arabia Saudita ($y = 650$) y Libia ($y = 300$), países petroleros cuya mortalidad es muy superior a la esperada para su ingreso; estos valores atípicos aumentan la dispersión alrededor de la recta.
+
+%--------------------------------------------------------------------------
+\subsubsection{Inciso (b): Ajuste del modelo de regresión en escala log-log}
+
+Como la relación lineal aparece entre $\log x$ y $\log y$, se ajusta el modelo
+\[
+    \log(Y) = \beta_0 + \beta_1 \log(x) + \varepsilon .
+\]
+
+\begin{minted}{r}
+# Ajuste del modelo de regresión lineal simple en escala log-log
+modelo = lm(log(y) ~ log(x))
+summary(modelo)
+coef(modelo)
+
+# Recta estimada sobre el diagrama de dispersión log-log
+plot(log(x), log(y), pch = 19, col = "darkred",
+     xlab = "log(ingreso)", ylab = "log(mortalidad infantil)",
+     main = "Recta de regresión estimada")
+abline(modelo, col = "blue", lwd = 2)
+\end{minted}
+
+\imagenR[0.6\textwidth]{img/ej4_salida_lm.png}{Salida de \texttt{summary(modelo)} en la consola de RStudio.}
+
+\imagenR{img/ej4_recta.png}{Recta de regresión estimada sobre el diagrama $(\log x, \log y)$.}
+
+\textbf{Análisis.} Los coeficientes estimados son $\hat{\beta}_0 = 7.1458$ y $\hat{\beta}_1 = -0.5118$, ambos significativos (valor-$p < 2\times 10^{-16}$), de modo que la recta de regresión estimada es
+\[
+    \boxed{\widehat{\log(y)} = 7.1458 - 0.5118\,\log(x)}
+\]
+En escala log-log la pendiente es una elasticidad: un aumento del $1\%$ en el ingreso per cápita se asocia, en promedio, con una disminución de aproximadamente $0.51\%$ en la mortalidad infantil. Con $R^2 = 0.502$, el logaritmo del ingreso explica alrededor de la mitad de la variabilidad del logaritmo de la mortalidad. En la escala original, el modelo equivale a la relación potencial $\hat{y} = e^{7.1458}\, x^{-0.5118} \approx 1268.4\, x^{-0.5118}$.
+
+%--------------------------------------------------------------------------
+\subsubsection{Inciso (c): Predicción de la mortalidad infantil para un ingreso de 1400}
+
+\begin{minted}{r}
+# Predicción en escala logarítmica y regreso a la escala original
+pred_log = predict(modelo, newdata = data.frame(x = 1400))
+pred_log
+exp(pred_log)
+\end{minted}
+
+\imagenR[0.6\textwidth]{img/ej4_prediccion.png}{Resultado de la predicción para $x = 1400$ en RStudio.}
+
+\textbf{Análisis.} Para $x = 1400$ se tiene $\log(1400) = 7.2442$, entonces
+\[
+    \widehat{\log(y)} = 7.1458 - 0.5118\,(7.2442) = 3.4383
+    \quad\Longrightarrow\quad
+    \hat{y} = e^{3.4383} \approx 31.13 ,
+\]
+es decir, para un país con ingreso per cápita de 1400 dólares se predice una mortalidad infantil de aproximadamente \textbf{31.1 muertes por cada 1000 nacidos vivos}.
+
+%==========================================================================
+\subsection{Ejercicio 5. Muerte de bacterias a lo largo del tiempo (datos \texttt{BacteriaDeath.txt})}
+
+El archivo \texttt{BacteriaDeath.txt} contiene datos simulados sobre el número de bacterias que permanecen vivas en distintos instantes de tiempo. Se importa el tiempo en el objeto \texttt{t} y el conteo de bacterias en el objeto \texttt{y}.
+
+\begin{minted}{r}
+# Importación de los datos (el archivo debe estar en el directorio de trabajo)
+datos = read.table("BacteriaDeath.txt", header = TRUE)
+head(datos)
+names(datos)
+
+t = datos[[1]]   # primera columna: tiempo
+y = datos[[2]]   # segunda columna: conteo de bacterias
+\end{minted}
+
+\imagenR[0.6\textwidth]{img/ej5_datos.png}{Primeras filas del archivo \texttt{BacteriaDeath.txt}.}
+
+%--------------------------------------------------------------------------
+\subsubsection{Inciso (a): Diagramas de dispersión en escala original y semilogarítmica}
+
+\begin{minted}{r}
+par(mfrow = c(1, 2))
+
+# Diagrama de dispersión (t, y)
+plot(t, y, pch = 19, col = "steelblue",
+     xlab = "Tiempo (t)", ylab = "Conteo de bacterias (y)",
+     main = "(t, y)")
+
+# Diagrama de dispersión (t, log(y))
+plot(t, log(y), pch = 19, col = "darkred",
+     xlab = "Tiempo (t)", ylab = "log(conteo de bacterias)",
+     main = "(t, log(y))")
+
+par(mfrow = c(1, 1))
+
+# Correlación lineal en cada escala
+cor(t, y)
+cor(t, log(y))
+\end{minted}
+
+\imagenR{img/ej5_dispersion.png}{Diagramas de dispersión $(t,y)$ y $(t,\log y)$ para los datos de muerte de bacterias.}
+
+\textbf{Análisis.} En el diagrama $(t,y)$ el número de bacterias disminuye siguiendo una curva: la caída es rápida al inicio y cada vez más lenta, como en un decaimiento exponencial. Aunque la correlación es alta ($r = -0.907$), los puntos no siguen una recta. En el diagrama $(t, \log y)$, en cambio, los puntos se alinean casi perfectamente alrededor de una recta con pendiente negativa ($r = -0.994$), por lo que es este el que sugiere una relación lineal.
+
+%--------------------------------------------------------------------------
+\subsubsection{Inciso (b): Ecuación predictiva del conteo de bacterias}
+
+Si $\log(Y)$ es lineal en $t$, el modelo adecuado es
+\[
+    \log(Y) = \beta_0 + \beta_1\, t + \varepsilon
+    \quad\Longleftrightarrow\quad
+    Y = e^{\beta_0}\, e^{\beta_1 t}\, e^{\varepsilon},
+\]
+es decir, un modelo de decaimiento exponencial con tasa $\beta_1 < 0$.
+
+\begin{minted}{r}
+# Ajuste del modelo lineal en escala semilogarítmica
+modelo_b = lm(log(y) ~ t)
+summary(modelo_b)
+b = coef(modelo_b)
+b
+
+# Constante inicial en la escala original
+exp(b[1])
+
+# Ecuación predictiva en la escala original
+pred_y = function(tiempo) exp(b[1] + b[2] * tiempo)
+
+# Recta ajustada en escala (t, log(y)) y curva ajustada en escala (t, y)
+par(mfrow = c(1, 2))
+plot(t, log(y), pch = 19, col = "darkred",
+     xlab = "Tiempo (t)", ylab = "log(conteo)", main = "Recta ajustada")
+abline(modelo_b, col = "blue", lwd = 2)
+
+plot(t, y, pch = 19, col = "steelblue",
+     xlab = "Tiempo (t)", ylab = "Conteo de bacterias", main = "Curva ajustada")
+curve(pred_y(x), add = TRUE, col = "blue", lwd = 2)
+par(mfrow = c(1, 1))
+\end{minted}
+
+\imagenR[0.6\textwidth]{img/ej5_salida_lm.png}{Salida de \texttt{summary(modelo\_b)} en la consola de RStudio.}
+
+\imagenR{img/ej5_ajuste.png}{Recta ajustada en escala $(t,\log y)$ y curva exponencial ajustada en escala $(t,y)$.}
+
+\textbf{Análisis.} Los coeficientes estimados son $\hat{\beta}_0 = 5.9732$ y $\hat{\beta}_1 = -0.2184$, ambos significativos (valor-$p < 10^{-13}$), con $R^2 = 0.9884$, por lo que el tiempo explica cerca del $98.8\%$ de la variabilidad del logaritmo del conteo. A partir de la recta $\widehat{\log(y)} = 5.9732 - 0.2184\, t$ y aplicando la exponencial, la ecuación predictiva del conteo de bacterias es
+\[
+    \boxed{\hat{Y}(t) = e^{\hat{\beta}_0}\, e^{\hat{\beta}_1 t} = 392.74 \, e^{-0.2184\, t}}
+\]
+donde $392.74$ estima el número de bacterias en $t = 0$ y, como $e^{-0.2184} \approx 0.804$, el conteo disminuye aproximadamente un $19.6\%$ por unidad de tiempo. Por ejemplo, para $t = 10$ se predicen $\hat{Y}(10) \approx 44.2$ bacterias.
+
+%==========================================================================
+\section{Conclusiones}
+
+\begin{itemize}
+    \item Cuando el diagrama de dispersión muestra una relación curva, una transformación logarítmica de una o ambas variables puede linealizarla y permitir el uso de la regresión lineal simple.
+    \item En los datos \texttt{Leinhardt}, la transformación log-log convierte una relación potencial decreciente en una relación lineal ($r$ pasa de $-0.331$ a $-0.709$). El modelo estimado $\widehat{\log(y)} = 7.1458 - 0.5118\log(x)$ predice una mortalidad infantil de unas 31.1 muertes por cada 1000 nacidos vivos para un ingreso per cápita de 1400.
+    \item En los datos de muerte de bacterias, la transformación semilogarítmica $(t, \log y)$ linealiza un decaimiento exponencial ($r$ pasa de $-0.907$ a $-0.994$). Ajustar la recta y aplicar la función exponencial produce la ecuación predictiva $\hat{Y}(t) = 392.74\, e^{-0.2184\, t}$, según la cual la población disminuye cerca de un $19.6\%$ por unidad de tiempo.
+    \item Las predicciones obtenidas en escala logarítmica deben transformarse de vuelta (con la exponencial) para interpretarse en las unidades originales.
+\end{itemize}
+
+
+\end{document}
